@@ -17,8 +17,12 @@ export function renderAlbum(ctx) {
   const wrap = el('div');
   const owned = album.cards.filter(c => state.owned[c.id]);
   const head = el('div', 'albhead');
-  head.append(el('h1', null, album.name), el('span', 'total', `${owned.length}/${album.cards.length}`));
+  const ttl = el('div'); ttl.append(el('h1', null, album.name), el('small', null, 'Álbum 0 · edição de teste'));
+  const tot = el('div', 'total', String(owned.length)); tot.appendChild(el('span', null, `/${album.cards.length}`));
+  head.append(ttl, tot);
   wrap.appendChild(head);
+  const pr = el('div', 'progress'); const bar = el('i'); bar.style.width = (owned.length / album.cards.length * 100) + '%'; pr.appendChild(bar);
+  wrap.appendChild(pr);
 
   const chips = el('div', 'chips');
   RARITIES.forEach(r => {
@@ -40,7 +44,7 @@ export function renderAlbum(ctx) {
   wrap.appendChild(grid);
 
   const pileIds = Object.keys(state.pile).filter(id => state.pile[id].dup + state.pile[id].modo > 0);
-  const ps = el('section', 'section');
+  const ps = el('section', 'panel');
   ps.appendChild(el('h2', null, 'Montinho de bater'));
   if (!pileIds.length) ps.appendChild(el('p', 'mut', 'Sem cartas repetidas ainda.'));
   else {

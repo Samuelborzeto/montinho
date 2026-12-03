@@ -3,30 +3,31 @@ import { describe, it, expect } from 'vitest';
 import { accrue, collect, localDay } from '../src/core/clock.js';
 import { createRng } from '../src/core/rng.js';
 
-const H = 3600e3, D = 24 * H;
+const H = 3600e3, D = 24 * H; // packs chegam de hora em hora, sem limite
 const T0 = new Date(2026, 11, 1, 8, 0, 0).getTime(); // 1/12/2026 08:00 local
 const base = (over = {}) => ({ pending: [], stash: [], clock: { lastArrival: T0 }, streak: { day: 0, lastDay: null }, ...over });
 const rng = createRng(3);
 
 describe('chegada de packs', () => {
-  it('9 h depois chegam 2 packs', () => { expect(accrue(base(), T0 + 9 * H, rng).pending).toHaveLength(2); });
-  it('30 dias fechado acumula no máximo 3', () => { expect(accrue(base(), T0 + 30 * D, rng).pending).toHaveLength(3); });
+  it('2 h 30 depois chegam 2 packs', () => { expect(accrue(base(), T0 + 2.5 * H, rng).pending).toHaveLength(2); });
+  it('nenhum pack se perde: 3 dias fechado dão 72', () => { expect(accrue(base(), T0 + 3 * D, rng).pending).toHaveLength(72); });
+  it('resto de tempo continua contando', () => {
+    const s = accrue(base(), T0 + 2.5 * H, rng);
+    expect(accrue(s, T0 + 3 * H, rng).pending).toHaveLength(3);
+  });
   it('relógio para trás não gera pack', () => {
     const s = accrue(base(), T0 - 5 * H, rng);
     expect(s.pending).toHaveLength(0);
     expect(s.clock.lastArrival).toBe(T0 - 5 * H);
   });
-  it('tempo com 3 pendentes não vira crédito', () => {
-    let s = base({ pending: ['azul', 'azul', 'azul'] });
-    s = accrue(s, T0 + 10 * H, rng);
-    s = collect(s, T0 + 10 * H).state;
-    s = accrue(s, T0 + 14 * H, rng);
-    expect(s.pending).toHaveLength(1);
+  it('packs pendentes antigos continuam lá', () => {
+    const s = accrue(base({ pending: ['azul', 'azul', 'azul'] }), T0 + 2 * H, rng);
+    expect(s.pending).toHaveLength(5);
   });
   it('prata em cerca de 15% dos packs do dia', () => {
     const r = createRng(9); let prata = 0, n = 0, s = base();
     for (let i = 0; i < 4000; i++) {
-      s = accrue(s, s.clock.lastArrival + 3 * 4 * H, r);
+      s = accrue(s, s.clock.lastArrival + 3 * H, r);
       prata += s.pending.filter(p => p === 'prata').length; n += s.pending.length;
       s = { ...s, pending: [] };
     }

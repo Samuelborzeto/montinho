@@ -18,7 +18,7 @@ async function saveFile(name, text) {
 
 function confirmBox(msg, onYes) {
   const ov = el('div', 'zoom'); ov.setAttribute('role', 'dialog');
-  const box = el('div', 'section'); box.appendChild(el('p', null, msg));
+  const box = el('div', 'panel'); box.appendChild(el('p', null, msg));
   const row = el('div', 'row');
   const no = el('button', 'btn', 'Cancelar'), yes = el('button', 'btn primary', 'Restaurar');
   no.addEventListener('click', () => ov.remove());
@@ -28,7 +28,7 @@ function confirmBox(msg, onYes) {
 }
 
 export function renderBackup(ctx) {
-  const sec = el('section', 'section');
+  const sec = el('section', 'panel');
   sec.appendChild(el('h2', null, 'Backup'));
   sec.appendChild(el('p', 'mut', 'Salve a coleção num arquivo para não perder ao trocar de celular.'));
   const row = el('div', 'row');

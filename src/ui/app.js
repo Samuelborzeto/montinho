@@ -1,51 +1,87 @@
 import './styles.css';
 import { accrue } from '../core/clock.js';
-import { finishOpening } from '../core/state.js';
+import { finishOpening, openFromStash, openAnsiedade } from '../core/state.js';
+import { PACK_TYPES, CONFIG } from '../core/config.js';
 import { showOpening } from './opening.js';
 import { renderCollect } from './collect.js';
 import { renderAlbum } from './album.js';
+import { packSvg } from './packart.js';
+import { ICON } from './icons.js';
 
 export async function mountApp(root, deps) {
   const { album, storage, rng, now } = deps;
   let state = await storage.load(now());
   let tab = 'coletar';
   let overlay = false;
+  let selected = null; // { from: 'stash' | 'modo', type }
   const byId = Object.fromEntries(album.cards.map(c => [c.id, c]));
+
+  const validSelection = () => {
+    if (selected?.from === 'stash' && state.stash.includes(selected.type)) return selected;
+    if (selected?.from === 'modo' && state.ansiedade.on && CONFIG.ansiedadePacks.includes(selected.type)) return selected;
+    const t = PACK_TYPES.find(x => state.stash.includes(x));
+    if (t) return { from: 'stash', type: t };
+    if (state.ansiedade.on) return { from: 'modo', type: CONFIG.ansiedadePacks[0] };
+    return null;
+  };
 
   const commit = next => { state = next; storage.save(state); deps.onState?.(state, now()); };
   const ctx = {
     album, rng, now, byId,
     get state() { return state; },
+    get selected() { return validSelection(); },
+    select(sel) { selected = sel; render(); },
     set(next) { commit(next); render(); },
     toast(msg) {
       const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; t.setAttribute('role', 'status');
       document.body.appendChild(t); setTimeout(() => t.remove(), 3200);
     },
-    open(type, runFn) {
+    openSelected() {
+      const sel = validSelection();
+      if (!sel) return;
+      const runFn = sel.from === 'stash'
+        ? s => openFromStash(s, s.stash.indexOf(sel.type), album, rng)
+        : s => openAnsiedade(s, sel.type, album, rng, now());
       overlay = true;
       showOpening({
-        type,
+        type: sel.type,
         run: () => { const r = runFn(state); commit(r.state); return { cards: r.cards, results: r.results }; },
         onDone: () => { overlay = false; ctx.set(finishOpening(state)); },
       });
     },
   };
 
+  function tabButton(id, label) {
+    const b = document.createElement('button'); b.className = 'tab'; b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', String(tab === id));
+    b.innerHTML = `<span class="ico">${ICON[id]}</span>`;
+    b.appendChild(document.createTextNode(label));
+    if (id === 'coletar' && state.pending.length) {
+      const d = document.createElement('span'); d.className = 'dot'; d.textContent = state.pending.length > 99 ? '99+' : state.pending.length;
+      b.querySelector('.ico').appendChild(d);
+    }
+    b.addEventListener('click', () => { tab = id; render(); window.scrollTo(0, 0); });
+    return b;
+  }
+
   function render() {
     if (overlay) return;
     root.innerHTML = '';
     const screen = document.createElement('main'); screen.className = 'screen';
     screen.appendChild(tab === 'coletar' ? renderCollect(ctx) : renderAlbum(ctx));
-    const tabs = document.createElement('nav'); tabs.className = 'tabs'; tabs.setAttribute('role', 'tablist');
-    for (const [id, label] of [['coletar', 'Coletar'], ['album', 'Álbum']]) {
-      const b = document.createElement('button'); b.setAttribute('role', 'tab');
-      b.setAttribute('aria-selected', String(tab === id)); b.textContent = label;
-      const n = state.pending.length + state.stash.length;
-      if (id === 'coletar' && n) { const d = document.createElement('span'); d.className = 'dot'; d.textContent = n; b.appendChild(d); }
-      b.addEventListener('click', () => { tab = id; render(); window.scrollTo(0, 0); });
-      tabs.appendChild(b);
+    const nav = document.createElement('nav'); nav.className = 'tabs';
+    const sel = validSelection();
+    const ob = document.createElement('button'); ob.className = 'openbtn';
+    if (sel) {
+      ob.classList.add('ready'); if (sel.from === 'modo') ob.classList.add('modo');
+      ob.innerHTML = `<span class="mp">${packSvg(sel.type, '')}</span><b>ABRIR</b>`;
+      ob.setAttribute('aria-label', 'Abrir o pack selecionado');
+      ob.addEventListener('click', () => ctx.openSelected());
+    } else {
+      ob.disabled = true; ob.innerHTML = '<b>SEM PACK</b>';
     }
-    root.append(screen, tabs);
+    nav.append(tabButton('coletar', 'Coletar'), ob, tabButton('album', 'Álbum'));
+    root.append(screen, nav);
   }
 
   const tick = () => { const next = accrue(state, now(), rng); if (next !== state) commit(next); render(); };
