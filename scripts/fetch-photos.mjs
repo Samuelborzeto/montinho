@@ -45,7 +45,7 @@ for (const c of data.cards) {
     if (!c.file) { c.file = await resolveFile(c.wiki); await sleep(GAP); }
     const { url, artist } = await info(c.file); await sleep(GAP);
     const buf = await get(url, 'buf'); await sleep(GAP);
-    await sharp(buf).rotate().resize(500, 500, { fit: 'inside' }).jpeg({ quality: 80 }).toFile(out);
+    await sharp(buf).rotate().resize(500, 500, { fit: 'inside' }).flatten({ background: '#ffffff' }).jpeg({ quality: 80 }).toFile(out);
     if (!c.credit) c.credit = `Foto: ${artist} / Wikimedia Commons`;
     writeFileSync(PATH, JSON.stringify(data, null, 1));
     console.log('ok', c.id, c.name, '-', c.file);
