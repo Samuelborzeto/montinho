@@ -1,15 +1,17 @@
 import cidades from '../data/cidades.json';
 import consoles from '../data/consoles.json';
 import carros from '../data/carros.json';
+import espaco from '../data/espaco.json';
 import { loadAlbum } from './album.js';
 
 const META = {
   cidades: { tag: 'Álbum 0 · edição de teste' },
   consoles: { tag: 'Evento 1', fit: 'contain' },
   carros: { tag: 'Evento 2' },
+  espaco: { tag: 'Evento 3' },
 };
 
-export const ALBUMS = [cidades, consoles, carros].map(j => {
+export const ALBUMS = [cidades, consoles, carros, espaco].map(j => {
   const a = loadAlbum(j);
   const meta = META[a.id] || {};
   return { ...a, ...meta, cards: a.cards.map(c => ({ ...c, total: a.cards.length, album: a.id, fit: meta.fit })) };
