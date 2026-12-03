@@ -1,17 +1,17 @@
 import { renderCard } from './card.js';
 import { RARITIES } from '../core/config.js';
-import { renderBackup } from './backup.js';
 import { themeButton } from './theme.js';
 import { showDetails } from './details.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-export function renderAlbum(ctx) {
-  const { state, album } = ctx;
+export function renderAlbum(ctx, album) {
+  const { state } = ctx;
   const wrap = el('div');
   const owned = album.cards.filter(c => state.owned[c.id]);
   const head = el('div', 'albhead');
-  const ttl = el('div'); ttl.append(el('h1', null, album.name), el('small', null, 'Álbum 0 · edição de teste'));
+  const back = el('button', 'btn backbtn', '‹ Coleção'); back.addEventListener('click', () => ctx.openAlbum(null)); wrap.appendChild(back);
+  const ttl = el('div'); ttl.append(el('h1', null, album.name), el('small', null, album.tag || ''));
   const tot = el('div', 'total', String(owned.length)); tot.appendChild(el('span', null, `/${album.cards.length}`));
   const right = el('div', 'row'); right.append(tot, themeButton(t => ctx.setTheme(t)));
   head.append(ttl, right);
@@ -38,6 +38,5 @@ export function renderAlbum(ctx) {
   });
   wrap.appendChild(grid);
 
-  wrap.appendChild(renderBackup(ctx));
   return wrap;
 }

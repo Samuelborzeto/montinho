@@ -11,14 +11,21 @@ export const DAILY = [
 ];
 
 const rank = r => RARITIES.indexOf(r);
-const ACH = [
-  { id: 'album10', title: 'Junte 10 cartas no álbum', goal: 10, reward: 'roxo', count: (s) => Object.keys(s.owned).length },
-  { id: 'album20', title: 'Junte 20 cartas no álbum', goal: 20, reward: 'roxo', count: (s) => Object.keys(s.owned).length },
-  { id: 'album40', title: 'Junte 40 cartas no álbum', goal: 40, reward: 'dourado', count: (s) => Object.keys(s.owned).length },
-  { id: 'album80', title: 'Complete o álbum', goal: 80, reward: 'arcoiris', count: (s) => Object.keys(s.owned).length },
+const own = (s, a) => a.cards.filter(c => s.owned[c.id]).length;
+const ALBUM_ACH = [
+  { key: 'album10', title: 'Junte 10 cartas', goal: () => 10, reward: 'roxo' },
+  { key: 'album20', title: 'Junte 20 cartas', goal: () => 20, reward: 'roxo' },
+  { key: 'metade', title: 'Complete metade do álbum', goal: a => Math.ceil(a.cards.length / 2), reward: 'dourado' },
+  { key: 'completo', title: 'Complete o álbum', goal: a => a.cards.length, reward: 'arcoiris' },
+];
+const GLOBAL_ACH = [
   { id: 'lendaria1', title: 'Tire a primeira lendária', goal: 1, reward: 'dourado', count: (s, a) => a.cards.filter(c => c.rarity === 'lendaria' && s.owned[c.id]).length },
   { id: 'montinho10', title: 'Junte 10 repetidas no montinho', goal: 10, reward: 'prata', count: (s) => Object.values(s.pile).reduce((n, p) => n + p.dup, 0) },
 ];
+function achList(album) {
+  return ALBUM_ACH.map(o => ({ id: `${album.id}:${o.key}`, title: o.title, goal: o.goal(album), reward: o.reward, count: own }))
+    .concat(GLOBAL_ACH);
+}
 
 function today(state, now) {
   const day = localDay(now ?? Date.now());
@@ -54,7 +61,7 @@ export function dailyObjectives(state, now) {
 
 export function achievements(state, album) {
   const got = state.achieved || [];
-  return ACH.map(({ count, ...o }) => {
+  return achList(album).map(({ count, ...o }) => {
     const progress = Math.min(o.goal, count(state, album));
     return { ...o, progress, done: progress >= o.goal, claimed: got.includes(o.id) };
   });

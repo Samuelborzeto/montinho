@@ -10,16 +10,20 @@ import { renderPile } from './pile.js';
 import { packSvg } from './packart.js';
 import { ICON } from './icons.js';
 import { getTheme, applyTheme } from './theme.js';
+import { ALBUMS, activeAlbum, migrate } from '../core/albums.js';
+import { renderCollection } from './collection.js';
 
 export async function mountApp(root, deps) {
-  const { album, storage, rng, now } = deps;
-  let state = await storage.load(now());
-  if (!state.welcome) { state = grantWelcome(state); storage.save(state); }
+  const { storage, rng, now } = deps;
+  let state = migrate(await storage.load(now()));
+  if (!state.welcome) state = grantWelcome(state);
+  storage.save(state);
   let tab = 'coletar';
   let overlay = false;
   let selected = null; // { from: 'stash' | 'modo', type }
-  const byId = Object.fromEntries(album.cards.map(c => [c.id, c]));
-  applyTheme(getTheme(), album);
+  const byId = Object.fromEntries(ALBUMS.flatMap(a => a.cards).map(c => [c.id, c]));
+  let viewAlbum = null;
+  applyTheme(getTheme(), activeAlbum(state));
 
   const validSelection = () => {
     if (selected?.from === 'stash' && state.stash.includes(selected.type)) return selected;
@@ -32,11 +36,14 @@ export async function mountApp(root, deps) {
 
   const commit = next => { state = next; storage.save(state); deps.onState?.(state, now()); };
   const ctx = {
-    album, rng, now, byId,
+    rng, now, byId,
+    get album() { return activeAlbum(state); },
+    get viewAlbum() { return viewAlbum; },
+    openAlbum(a) { viewAlbum = a; render(); window.scrollTo(0, 0); },
     get state() { return state; },
     get selected() { return validSelection(); },
     select(sel) { selected = sel; render(); },
-    setTheme(t) { applyTheme(t, album); render(); },
+    setTheme(t) { applyTheme(t, activeAlbum(state)); render(); },
     set(next) { commit(next); render(); },
     toast(msg) {
       const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; t.setAttribute('role', 'status');
@@ -47,11 +54,12 @@ export async function mountApp(root, deps) {
       if (!sel) return;
       let holoFilled = false;
       const runFn = sel.from === 'stash'
-        ? s => openFromStash(s, s.stash.indexOf(sel.type), album, rng, now())
-        : s => openAnsiedade(s, sel.type, album, rng, now());
+        ? s => openFromStash(s, s.stash.indexOf(sel.type), activeAlbum(s), rng, now())
+        : s => openAnsiedade(s, sel.type, activeAlbum(s), rng, now());
       overlay = true;
       showOpening({
         type: sel.type,
+        title: activeAlbum(state).name.toUpperCase(),
         run: () => { const r = runFn(state); holoFilled = !!r.holoFilled; commit(r.state); return { cards: r.cards, results: r.results }; },
         onDone: () => { overlay = false; ctx.set(finishOpening(state)); if (holoFilled) ctx.toast('Carregador cheio: ganhou um pack arco-íris!'); },
         getState: () => state,
@@ -69,7 +77,7 @@ export async function mountApp(root, deps) {
       const d = document.createElement('span'); d.className = 'dot'; d.textContent = n > 99 ? '99+' : n;
       b.querySelector('.ico').appendChild(d);
     }
-    b.addEventListener('click', () => { tab = id; render(); window.scrollTo(0, 0); });
+    b.addEventListener('click', () => { tab = id; viewAlbum = null; render(); window.scrollTo(0, 0); });
     return b;
   }
 
@@ -77,7 +85,8 @@ export async function mountApp(root, deps) {
     if (overlay) return;
     root.innerHTML = '';
     const screen = document.createElement('main'); screen.className = 'screen';
-    const screens = { coletar: renderCollect, objetivos: renderGoals, album: renderAlbum, montinho: renderPile };
+    document.body.classList.toggle('ansioso', !!state.ansiedade.on);
+    const screens = { coletar: renderCollect, objetivos: renderGoals, colecao: c => (viewAlbum ? renderAlbum(c, viewAlbum) : renderCollection(c)), montinho: renderPile };
     screen.appendChild(screens[tab](ctx));
     const nav = document.createElement('nav'); nav.className = 'tabs';
     const sel = validSelection();
@@ -90,7 +99,7 @@ export async function mountApp(root, deps) {
     } else {
       ob.disabled = true; ob.innerHTML = '<b>SEM PACK</b>';
     }
-    nav.append(tabButton('coletar', 'Coletar'), tabButton('objetivos', 'Objetivos'), ob, tabButton('album', 'Álbum'), tabButton('montinho', 'Montinho'));
+    nav.append(tabButton('coletar', 'Coletar'), tabButton('objetivos', 'Objetivos'), ob, tabButton('colecao', 'Coleção'), tabButton('montinho', 'Montinho'));
     root.append(screen, nav);
   }
 

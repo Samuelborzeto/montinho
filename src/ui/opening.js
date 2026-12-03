@@ -9,7 +9,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const GLOW_RGB = { roxo: '160,92,255', ouro: '255,197,61' };
 
 // run(): sorteia e salva; devolve { cards, results }. restore: { cards, results } já sorteados.
-export function showOpening({ type, run, restore, onDone, getState }) {
+export function showOpening({ type, title, run, restore, onDone, getState }) {
   const ov = document.createElement('div');
   ov.className = 'opening';
   ov.innerHTML = `<p class="op-hint" aria-live="polite"></p>
@@ -83,8 +83,10 @@ export function showOpening({ type, run, restore, onDone, getState }) {
   const pack = document.createElement('div');
   pack.className = 'bigpack'; pack.dataset.type = type; pack.tabIndex = 0;
   pack.setAttribute('role', 'button'); pack.setAttribute('aria-label', 'Rasgar o pack');
-  pack.innerHTML = packSvg(type) + '<div class="plastic"></div><div class="tearline"></div><div class="lid"></div>';
+  pack.innerHTML = packSvg(type, title) + '<div class="plastic"></div><div class="tearline"></div><div class="lid"></div>';
   stage.appendChild(pack);
+  const direct = document.createElement('button'); direct.className = 'btn directbtn'; direct.textContent = 'Abrir direto';
+  stage.appendChild(direct);
 
   const sheen = x => pack.style.setProperty('--sx', x.toFixed(3));
   const onTilt = e => { if (e.gamma != null) sheen(Math.min(1, Math.max(0, (e.gamma + 45) / 90))); };
@@ -92,7 +94,7 @@ export function showOpening({ type, run, restore, onDone, getState }) {
 
   let start = null, torn = false;
   const tear = async () => {
-    if (torn) return; torn = true;
+    if (torn) return; torn = true; direct.remove();
     window.removeEventListener('deviceorientation', onTilt);
     pack.style.setProperty('--t', '1');
     pack.classList.add('torn');
@@ -120,5 +122,6 @@ export function showOpening({ type, run, restore, onDone, getState }) {
   });
   const end = () => { if (!torn) { start = null; pack.style.setProperty('--t', '0'); } };
   pack.addEventListener('pointerup', end); pack.addEventListener('pointercancel', end);
+  direct.addEventListener('click', () => { pack.style.setProperty('--t', '1'); tear(); });
   pack.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tear(); } });
 }

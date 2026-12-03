@@ -33,7 +33,7 @@ export function openFromStash(state, index, album, rng, now = Date.now()) {
   });
   const stash = state.stash.filter((_, i) => i !== index);
   const opening = { type, cards: cards.map(c => c.id), results, fromModo: false };
-  let next = { ...state, owned, pile, stash, opening };
+  let next = { ...state, owned, pile, stash, opening, stats: bumpStats(state, type, cards, false) };
   next = bumpDaily(next, now, { opened: 1, rare: cards.filter(isRareOrBetter).length });
   const h = applyHolo(next, cards);
   return { state: h.state, cards, results, holoFilled: h.filled };
@@ -42,13 +42,20 @@ export function openFromStash(state, index, album, rng, now = Date.now()) {
 export function openAnsiedade(state, type, album, rng, now) {
   if (!CONFIG.ansiedadePacks.includes(type)) throw new Error('pack não disponível no modo: ' + type);
   const cards = rollPack(type, album, rng);
-  let pile = state.pile;
-  cards.forEach(c => { pile = addToPile(pile, c.id, 'modo'); });
   const results = cards.map(() => 'modo');
   const day = localDay(now);
   const count = state.ansiedade.day === day ? state.ansiedade.count + 1 : 1;
   const opening = { type, cards: cards.map(c => c.id), results, fromModo: true };
-  return { state: { ...state, pile, ansiedade: { ...state.ansiedade, day, count }, opening }, cards, results };
+  return { state: { ...state, ansiedade: { ...state.ansiedade, day, count }, opening, stats: bumpStats(state, type, cards, true) }, cards, results };
+}
+
+function bumpStats(state, type, cards, modo) {
+  const st = state.stats || { packs: {}, cards: {}, modo: 0 };
+  if (modo) return { ...st, modo: (st.modo || 0) + 1 };
+  const packs = { ...st.packs, [type]: (st.packs[type] || 0) + 1 };
+  const cs = { ...st.cards };
+  cards.forEach(c => { cs[c.rarity] = (cs[c.rarity] || 0) + 1; });
+  return { ...st, packs, cards: cs };
 }
 
 export function finishOpening(state) {

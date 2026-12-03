@@ -1,11 +1,9 @@
 import { mountApp } from './ui/app.js';
-import { loadAlbum } from './core/album.js';
 import { createStorage, capacitorBackend } from './core/storage.js';
 import { createRng } from './core/rng.js';
-import cidades from './data/cidades.json';
+import { ALBUMS } from './core/albums.js';
 import { scheduleNextPackNotice } from './ui/notify.js';
 
-const album = loadAlbum(cidades);
 const now = () => (window.__montinhoNow ? window.__montinhoNow() : Date.now());
 const withPreviewSeed = backend => {
   if (!import.meta.env.VITE_PREVIEW) return backend;
@@ -13,10 +11,11 @@ const withPreviewSeed = backend => {
     const v = await backend.get(key);
     if (v || key !== 'montinho:state') return v;
     const t = now();
-    return JSON.stringify({ v: 1, owned: {}, pile: {}, pending: ['azul', 'azul', 'prata'], stash: ['azul', 'azul', 'prata', 'roxo', 'dourado', 'arcoiris'], clock: { lastArrival: t - 40 * 60000 }, streak: { day: 0, lastDay: null }, ansiedade: { on: false, day: null, count: 0 }, opening: null });
+    const owned = Object.fromEntries(ALBUMS[0].cards.map(c => [c.id, 1]));
+    return JSON.stringify({ v: 1, owned, achieved: ['cidades:album10', 'cidades:album20', 'cidades:metade', 'cidades:completo'], stats: { packs: { azul: 31, prata: 9, roxo: 4, dourado: 2, arcoiris: 1 }, cards: { comum: 70, rara: 31, epica: 12, lendaria: 4, holo: 2 }, modo: 14 }, pile: {}, pending: ['azul', 'azul', 'prata'], stash: ['azul', 'azul', 'prata', 'roxo', 'dourado', 'arcoiris'], clock: { lastArrival: t - 40 * 60000 }, streak: { day: 0, lastDay: null }, ansiedade: { on: false, day: null, count: 0 }, opening: null });
   } };
 };
 capacitorBackend().then(backend => mountApp(document.getElementById('app'), {
-  album, storage: createStorage(withPreviewSeed(backend)), rng: createRng(), now,
+  storage: createStorage(withPreviewSeed(backend)), rng: createRng(), now,
   onState: (state, t) => { scheduleNextPackNotice(state, t).catch(() => {}); },
 }));

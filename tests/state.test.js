@@ -32,7 +32,7 @@ describe('estado do jogo', () => {
     expect(r.cards.some(c => c.rarity === 'holo')).toBe(true);
     expect(r.state.owned).toEqual({});
     expect(r.results.every(x => x === 'modo')).toBe(true);
-    r.cards.forEach(c => expect(r.state.pile[c.id].modo).toBe(1));
+    expect(r.state.pile).toEqual({});
   });
   it('modo não abre dourado nem arco-íris', () => {
     expect(() => openAnsiedade(newState(T), 'dourado', album, top, T)).toThrow();

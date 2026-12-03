@@ -66,10 +66,10 @@ describe('conquistas', () => {
   it('10 cartas no álbum libera a conquista', () => {
     const owned = Object.fromEntries(album.cards.slice(0, 10).map(c => [c.id, 1]));
     const a = Object.fromEntries(achievements({ ...newState(T), owned }, album).map(o => [o.id, o]));
-    expect(a.album10.done).toBe(true);
-    expect(a.album20.done).toBe(false);
-    const s = claim({ ...newState(T), owned }, 'album10', T, album);
-    expect(s.stash).toEqual([a.album10.reward]);
-    expect(claim(s, 'album10', T, album).stash).toHaveLength(1);
+    expect(a['cidades:album10'].done).toBe(true);
+    expect(a['cidades:album20'].done).toBe(false);
+    const s = claim({ ...newState(T), owned }, 'cidades:album10', T, album);
+    expect(s.stash).toEqual([a['cidades:album10'].reward]);
+    expect(claim(s, 'cidades:album10', T, album).stash).toHaveLength(1);
   });
 });

@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import sharp from 'sharp';
 const UA = 'MontinhoApp/1.0 (personal hobby project)';
-const PATH = 'src/data/cidades.json';
+const PATH = process.argv[2] || 'src/data/cidades.json';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const GAP = +(process.env.GAP_MS || 3000);
 
