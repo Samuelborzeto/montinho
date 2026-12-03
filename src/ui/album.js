@@ -1,5 +1,6 @@
 import { renderCard } from './card.js';
 import { RARITIES } from '../core/config.js';
+import { renderBackup } from './backup.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
@@ -60,6 +61,6 @@ export function renderAlbum(ctx) {
     ps.appendChild(g);
   }
   wrap.appendChild(ps);
-  wrap.dataset.backupSlot = '';
+  wrap.appendChild(renderBackup(ctx));
   return wrap;
 }
