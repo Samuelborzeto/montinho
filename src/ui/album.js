@@ -4,6 +4,11 @@ import { themeButton } from './theme.js';
 import { showDetails } from './details.js';
 import { renderCover, showCover } from './cover.js';
 import { hasCover } from '../core/covers.js';
+import { renderBook } from './book.js';
+import { showGallery } from './gallery.js';
+import { renderMap, hasMap } from './mapview.js';
+
+let mode = 'livro';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
@@ -28,6 +33,25 @@ export function renderAlbum(ctx, album) {
   if (open) { node.tabIndex = 0; node.setAttribute('role', 'button'); node.addEventListener('click', () => showCover(album)); }
   cv.appendChild(node);
   wrap.appendChild(cv);
+
+  // jeito de ver: livro, grade ou mapa; galeria em tela cheia
+  const vbar = el('div', 'viewbar');
+  const seg = el('div', 'seg');
+  const modes = [['livro', 'Álbum'], ['grade', 'Grade']].concat(hasMap(album) ? [['mapa', 'Mapa']] : []);
+  if (!modes.some(([m]) => m === mode)) mode = 'livro';
+  modes.forEach(([m, label]) => {
+    const b = el('button', 'segb' + (m === mode ? ' on' : ''), label);
+    b.addEventListener('click', () => { mode = m; ctx.set(ctx.state); });
+    seg.appendChild(b);
+  });
+  const full = el('button', 'btn galbtn', 'Tela cheia');
+  full.disabled = !owned.length;
+  full.addEventListener('click', () => showGallery(owned, owned[0]?.id));
+  vbar.append(seg, full);
+  wrap.appendChild(vbar);
+
+  if (mode === 'livro') { wrap.appendChild(renderBook(ctx, album)); return wrap; }
+  if (mode === 'mapa') { wrap.appendChild(renderMap(ctx, album)); return wrap; }
 
   // uma faixa por raridade, da mais rara para a mais comum
   const RLABEL = { holo: 'Holográficas', lendaria: 'Lendárias', epica: 'Épicas', rara: 'Raras', comum: 'Comuns' };

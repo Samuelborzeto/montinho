@@ -1,0 +1,43 @@
+// Galeria em tela cheia: uma carta por vez, fundo com a própria foto desfocada.
+import { renderCard } from './card.js';
+import { attachTilt } from './tilt.js';
+
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+export function showGallery(cards, startId) {
+  if (!cards.length) return;
+  const ov = el('div', 'gallery'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Galeria');
+  const bg = el('div', 'gal-bg'); const bgi = el('img'); bgi.alt = ''; bg.appendChild(bgi);
+  const close = el('button', 'btn gal-x', '✕'); close.setAttribute('aria-label', 'Fechar');
+  const count = el('p', 'gal-n');
+  const rail = el('div', 'gal-rail');
+  const info = el('div', 'gal-info');
+  cards.forEach(c => {
+    const s = el('div', 'gal-slide');
+    const card = renderCard(c);
+    if (c.rarity === 'holo') {
+      const t = el('div', 'tilt3d'); card.querySelector('.front')?.appendChild(el('div', 'glare'));
+      t.appendChild(card); attachTilt(t, { max: 22 }); s.appendChild(t);
+    } else s.appendChild(card);
+    card.classList.add('open', 'static');
+    rail.appendChild(s);
+  });
+  ov.append(bg, close, count, rail, info);
+  document.body.appendChild(ov);
+  let cur = -1;
+  const show = i => {
+    if (i === cur) return; cur = i; const c = cards[i];
+    bgi.src = c.img;
+    count.textContent = `${i + 1} de ${cards.length}`;
+    info.innerHTML = '';
+    info.append(el('h2', null, c.name), el('p', 'gal-place', c.place), el('p', null, c.about || c.desc));
+  };
+  rail.addEventListener('scroll', () => show(Math.max(0, Math.min(cards.length - 1, Math.round(rail.scrollLeft / rail.clientWidth)))), { passive: true });
+  const start = Math.max(0, cards.findIndex(c => c.id === startId));
+  requestAnimationFrame(() => { rail.scrollLeft = start * rail.clientWidth; show(start); });
+  show(start);
+  const shut = () => ov.remove();
+  close.addEventListener('click', shut);
+  ov.addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
+  setTimeout(() => close.focus({ preventScroll: true }), 50);
+}
