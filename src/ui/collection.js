@@ -72,7 +72,7 @@ export function renderCollection(ctx) {
   wrap.appendChild(head);
   const list = el('div', 'alblist');
   ALBUMS.forEach((a, i) => list.appendChild(albumRow(ctx, a, ALBUMS[i - 1])));
-  ['Carros', 'Espaço', 'Armas', 'Animais', 'Dinossauros'].forEach(n => {
+  ['Espaço', 'Armas', 'Animais', 'Dinossauros'].forEach(n => {
     const r = el('div', 'albrow soon');
     r.append(el('div', 'albcover'), (() => { const i = el('div', 'albinfo'); i.append(el('small', null, 'Em produção'), el('b', null, n)); return i; })());
     list.appendChild(r);

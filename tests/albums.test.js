@@ -11,7 +11,7 @@ const ownAll = a => Object.fromEntries(a.cards.map(c => [c.id, 1]));
 
 describe('vários álbuns', () => {
   it('Cidades vem primeiro e Consoles depois', () => {
-    expect(ALBUMS.map(a => a.id).slice(0, 2)).toEqual(['cidades', 'consoles']);
+    expect(ALBUMS.map(a => a.id).slice(0, 3)).toEqual(['cidades', 'consoles', 'carros']);
   });
   it('ids de carta não se repetem entre álbuns', () => {
     const ids = ALBUMS.flatMap(a => a.cards.map(c => c.id));

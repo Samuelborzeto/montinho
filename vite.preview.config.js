@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 const inlineCards = {
   name: 'inline-cards',
   transform(code, id) {
-    if (!/(cidades|consoles)\.json$/.test(id)) return;
+    if (!/(cidades|consoles|carros)\.json$/.test(id)) return;
     const d = JSON.parse(code.startsWith('export') ? readFileSync(id, 'utf8') : code);
     d.cards.forEach(c => { c.img = 'data:image/jpeg;base64,' + readFileSync('public/' + c.img).toString('base64'); });
     return { code: 'export default ' + JSON.stringify(d), map: null };
