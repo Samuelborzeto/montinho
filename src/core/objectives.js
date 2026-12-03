@@ -1,7 +1,7 @@
 import { localDay } from './clock.js';
 import { RARITIES } from './config.js';
 
-export const HOLO_GOAL = 150;
+export const HOLO_GOAL = 400;
 export const cardPoints = { comum: 1, rara: 2, epica: 3, lendaria: 5, holo: 0 };
 
 export const DAILY = [

@@ -19,24 +19,24 @@ export function renderAlbum(ctx, album) {
   const pr = el('div', 'progress'); const bar = el('i'); bar.style.width = (owned.length / album.cards.length * 100) + '%'; pr.appendChild(bar);
   wrap.appendChild(pr);
 
-  const chips = el('div', 'chips');
-  RARITIES.forEach(r => {
+  // uma faixa por raridade, da mais rara para a mais comum
+  const RLABEL = { holo: 'Holográficas', lendaria: 'Lendárias', epica: 'Épicas', rara: 'Raras', comum: 'Comuns' };
+  [...RARITIES].reverse().forEach(r => {
     const all = album.cards.filter(c => c.rarity === r);
+    if (!all.length) return;
     const has = all.filter(c => state.owned[c.id]).length;
-    const ch = el('span', 'chip'); ch.dataset.r = r;
-    ch.append(el('i'), document.createTextNode(`${has}/${all.length}`));
-    chips.appendChild(ch);
+    const head = el('div', 'rarhead'); head.dataset.r = r;
+    head.append(el('i'), el('b', null, RLABEL[r]), el('span', null, `${has}/${all.length}`));
+    wrap.appendChild(head);
+    const grid = el('div', 'grid');
+    all.forEach(c => {
+      const own = state.owned[c.id];
+      const node = renderCard(c, own ? { mini: true } : { silhouette: true });
+      if (own) { node.tabIndex = 0; node.setAttribute('role', 'button'); node.setAttribute('aria-label', c.name); node.addEventListener('click', () => showDetails(c, ctx.state)); }
+      grid.appendChild(node);
+    });
+    wrap.appendChild(grid);
   });
-  wrap.appendChild(chips);
-
-  const grid = el('div', 'grid');
-  album.cards.forEach(c => {
-    const has = state.owned[c.id];
-    const node = renderCard(c, has ? { mini: true } : { silhouette: true });
-    if (has) { node.tabIndex = 0; node.setAttribute('role', 'button'); node.setAttribute('aria-label', c.name); node.addEventListener('click', () => showDetails(c, ctx.state)); }
-    grid.appendChild(node);
-  });
-  wrap.appendChild(grid);
 
   return wrap;
 }

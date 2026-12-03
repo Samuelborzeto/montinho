@@ -115,7 +115,7 @@ h2{font-size:22px}
 
 /* coletar */
 .arrive{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
-.fan{position:relative;width:118px;height:110px}
+.fan{position:relative;width:142px;height:110px}
 .fan .minipack{position:absolute;bottom:0;width:62px;transform-origin:50% 120%}
 .bigcount{font:700 54px/0.9 "Barlow Condensed",sans-serif}
 .bigcount+p{margin:2px 0 0;color:var(--mut);font-size:14px}
@@ -377,3 +377,15 @@ body[data-theme=claro].ansioso .openbtn{box-shadow:0 0 0 4px #eef0f8,0 0 0 6px #
 @media (prefers-reduced-motion:reduce){.rise i{animation-duration:.01s}}
 .det-tilt{width:min(230px,58vw)}.det-tilt .det-card{width:100%}
 .bigpack.torn .ply{clip-path:inset(13% 0 0 0)}.bigpack.torn .pack3d::after{content:"";position:absolute;left:1%;right:1%;top:12.4%;height:2.4%;border-radius:50%;background:#05060f;transform:translateZ(4.5px);box-shadow:inset 0 3px 6px #000}
+/* álbum por raridade */
+.rarhead{display:flex;align-items:center;gap:8px;margin:22px 2px 10px;font:700 18px/1 "Barlow Condensed",sans-serif;letter-spacing:.02em}
+.rarhead i{width:12px;height:12px;border-radius:50%;background:var(--com)}
+.rarhead[data-r=rara] i{background:var(--rar)}.rarhead[data-r=epica] i{background:var(--epi)}.rarhead[data-r=lendaria] i{background:var(--len)}.rarhead[data-r=holo] i{background:var(--rbw)}
+.rarhead span{margin-left:auto;font:600 14px/1 Inter,sans-serif;color:var(--mut)}
+/* ajustes do tema claro */
+body[data-theme=claro]{background:linear-gradient(180deg,#f4f5fb 0%,#e7eaf5 100%) fixed}
+.card .front{color:#fff}
+body[data-theme=claro] .wallet{background:#fff;border-color:rgba(20,26,54,.12);color:var(--ink)}
+.shopitem.short .shopart{opacity:.75;filter:grayscale(.35)}
+body[data-theme=claro] .shopbtn:disabled{opacity:.7;color:var(--ink)}
+.card .front .place,.card .front .desc{color:rgba(255,255,255,.72)}

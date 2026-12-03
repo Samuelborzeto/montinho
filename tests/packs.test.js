@@ -42,10 +42,10 @@ describe('rollPack', () => {
       expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
     }
   });
-  it('holográfica no pack azul perto de 0,9%', () => {
+  it('holográfica no pack azul perto de 0,45%', () => {
     const r = createRng(6); let n = 0;
     for (let i = 0; i < 50000; i++) if (rollPack('azul', album, r).some(c => c.rarity === 'holo')) n++;
-    expect(n / 50000).toBeGreaterThan(0.005); expect(n / 50000).toBeLessThan(0.013);
+    expect(n / 50000).toBeGreaterThan(0.0025); expect(n / 50000).toBeLessThan(0.0065);
   });
 });
 

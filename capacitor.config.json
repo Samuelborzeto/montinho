@@ -2,5 +2,8 @@
   "appId": "com.samuelborzeto.montinho",
   "appName": "Montinho",
   "webDir": "dist",
-  "android": { "backgroundColor": "#0c1020" }
+  "android": {
+    "backgroundColor": "#0c1020",
+    "adjustMarginsForEdgeToEdge": "force"
+  }
 }

@@ -7,8 +7,8 @@ export function applyTheme(theme, album) {
   document.body.dataset.theme = theme;
   try { localStorage.setItem(KEY, theme); } catch {}
   let bg = document.querySelector('.bgcards');
-  if (theme !== 'claro') { bg?.remove(); return; }
-  if (bg) return;
+  bg?.remove(); // fundo de cartas desligado: os 2 temas usam fundo liso
+  return;
   bg = document.createElement('div'); bg.className = 'bgcards'; bg.setAttribute('aria-hidden', 'true');
   const pool = album.cards.filter((_, i) => i % 2 === 0);
   const cols = 7;
