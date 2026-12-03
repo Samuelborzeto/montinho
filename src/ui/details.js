@@ -1,4 +1,5 @@
 import { renderCard } from './card.js';
+import { attachTilt } from './tilt.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
@@ -19,7 +20,13 @@ export function showDetails(card, state) {
   if (card.credit) info.appendChild(el('p', 'det-credit', card.credit));
   const close = el('button', 'btn block', 'Fechar');
   close.addEventListener('click', () => ov.remove());
-  box.append(c, info, close);
+  let cardNode = c;
+  if (card.rarity === 'holo') {
+    cardNode = el('div', 'tilt3d det-tilt');
+    c.querySelector('.front')?.appendChild(el('div', 'glare'));
+    cardNode.appendChild(c); attachTilt(cardNode, { max: 22 });
+  }
+  box.append(cardNode, info, close);
   ov.appendChild(box);
   ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
   document.body.appendChild(ov);

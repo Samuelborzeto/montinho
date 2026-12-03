@@ -347,3 +347,33 @@ body[data-theme=claro].ansioso .openbtn{box-shadow:0 0 0 4px #eef0f8,0 0 0 6px #
 .burnbtn:disabled{opacity:.4}
 .burnbtn.armed{background:#ff5a3c;color:#fff;border-color:#ff5a3c}
 .burnall{width:100%;margin-top:10px;padding:12px}
+/* pack 3D */
+.op-stage:has(.bigpack){perspective:1000px}
+.bigpack{background:none!important}
+.pack3d{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.pack3d>svg.packbody{position:absolute;inset:0;width:100%;height:100%;transform:translateZ(4px);border-radius:0}
+.pack3d .plastic{transform:translateZ(5px);clip-path:polygon(0 2%,100% 2%,100% 98%,0 98%)}
+.pack3d .tearline{transform:translateZ(6px)}
+.ply{position:absolute;inset:1.5% 0;border-radius:6px;background:#06081a}
+.bigpack[data-type=azul] .ply{background:#10163a}.bigpack[data-type=prata] .ply{background:#4e5668}.bigpack[data-type=roxo] .ply{background:#2e1270}.bigpack[data-type=dourado] .ply{background:#5f4204}.bigpack[data-type=arcoiris] .ply{background:#5b3a8a}
+.ply.p1{transform:translateZ(2px)}.ply.p2{transform:translateZ(-1px)}.ply.p3{transform:translateZ(-4px);filter:brightness(.6)}
+.packshadow{position:absolute;left:12%;right:12%;bottom:-26px;height:22px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.55),transparent 70%);transform:translateX(calc(var(--ry,0deg) * 0));pointer-events:none}
+.lidpiece{position:absolute;inset:0;transform:translateZ(5px);clip-path:inset(0 0 87% 0);pointer-events:none;opacity:0}
+.lidpiece svg{position:absolute;inset:0;width:100%;height:100%}
+.bigpack.torn .pack3d>svg.packbody,.bigpack.torn .pack3d .plastic{clip-path:inset(13% 0 0 0)}
+.bigpack.torn::before{display:none}
+.bigpack.torn .lidpiece{opacity:1;animation:lid3d .8s cubic-bezier(.3,.6,.4,1) forwards}
+@keyframes lid3d{0%{transform:translateZ(5px)}100%{transform:translate3d(90px,-190px,60px) rotateZ(28deg) rotateX(50deg);opacity:0}}
+.rise{position:absolute;left:14%;right:14%;top:14%;bottom:8%;transform:translateZ(1px);pointer-events:none;overflow:visible}
+.rise i{position:absolute;inset:0;border-radius:8px;background:#1b2350;border:3px solid #2c3878;box-shadow:0 4px 14px rgba(0,0,0,.45);transform:translateY(20%);opacity:0;animation:riseup .9s calc(.25s + var(--i) * .12s) cubic-bezier(.2,.9,.3,1.2) forwards}
+.rise i::after{content:"?";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 40px "Barlow Condensed";color:#3a4a9a}
+@keyframes riseup{0%{transform:translateY(20%);opacity:0}30%{opacity:1}100%{transform:translateY(calc(-34% - var(--i) * 4%)) rotateZ(calc((var(--i) - (var(--n) - 1) / 2) * 6deg));opacity:1}}
+/* holográfica 3D */
+.tilt3d{transform-style:preserve-3d;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));width:100%;will-change:transform}
+.tilt3d .front{box-shadow:calc((var(--gx,.5) - .5) * -22px) calc(8px + (var(--gy,.5) - .5) * -10px) 26px rgba(0,0,0,.55)}
+.tilt3d .glare{position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:3;mix-blend-mode:soft-light;background:radial-gradient(circle at calc(var(--gx,.5) * 100%) calc(var(--gy,.5) * 100%),rgba(255,255,255,.75),rgba(255,255,255,.15) 30%,transparent 60%)}
+.tilt3d .card[data-r=holo] .art::after{animation:none;background-position:calc(var(--gx,.5) * 100%) calc(var(--gy,.5) * 100%);opacity:1}
+.tilt3d .card[data-r=holo] .front::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;mix-blend-mode:color-dodge;opacity:.2;background:repeating-linear-gradient(calc(100deg + var(--gx,.5) * 40deg),#ff4f9a 0 4%,#ffc53d 8%,#3ee6c4 12%,#5b7bff 16%,#c45bff 20%,#ff4f9a 24%);background-size:200% 200%;background-position:calc(var(--gx,.5) * 100%) 50%}
+@media (prefers-reduced-motion:reduce){.rise i{animation-duration:.01s}}
+.det-tilt{width:min(230px,58vw)}.det-tilt .det-card{width:100%}
+.bigpack.torn .ply{clip-path:inset(13% 0 0 0)}.bigpack.torn .pack3d::after{content:"";position:absolute;left:1%;right:1%;top:12.4%;height:2.4%;border-radius:50%;background:#05060f;transform:translateZ(4.5px);box-shadow:inset 0 3px 6px #000}

@@ -1,7 +1,8 @@
-import { packSvg } from './packart.js';
+import { packArt3d } from './packart.js';
 import { renderCard } from './card.js';
 import { packGlow } from '../core/packs.js';
-import { RARITIES } from '../core/config.js';
+import { RARITIES, CONFIG } from '../core/config.js';
+import { attachTilt } from './tilt.js';
 import { showDetails } from './details.js';
 
 const rank = c => RARITIES.indexOf(c.rarity);
@@ -57,7 +58,12 @@ export function showOpening({ type, title, run, restore, onDone, getState }) {
       const el = renderCard(c, { faceDown: fresh, badge: results[i] });
       el.setAttribute('aria-label', c.name);
       el.addEventListener('click', () => { if (el.classList.contains('open')) showDetails(c, getState?.()); });
-      spin.appendChild(el); slide.appendChild(spin); rail.appendChild(slide);
+      if (c.rarity === 'holo') { // holográfica: inclina em 3D com reflexo
+        const t3 = document.createElement('div'); t3.className = 'tilt3d';
+        el.querySelector('.front').appendChild(Object.assign(document.createElement('div'), { className: 'glare' }));
+        t3.appendChild(el); spin.appendChild(t3); attachTilt(t3, { max: 22 });
+      } else spin.appendChild(el);
+      slide.appendChild(spin); rail.appendChild(slide);
       const d = document.createElement('i'); d.dataset.r = c.rarity; dots.appendChild(d);
       return el;
     });
@@ -106,23 +112,27 @@ export function showOpening({ type, title, run, restore, onDone, getState }) {
   const pack = document.createElement('div');
   pack.className = 'bigpack'; pack.dataset.type = type; pack.tabIndex = 0;
   pack.setAttribute('role', 'button'); pack.setAttribute('aria-label', 'Rasgar o pack');
-  pack.innerHTML = packSvg(type, title) + '<div class="plastic"></div><div class="tearline"></div><div class="lid"></div>';
+  const n = CONFIG.packs[type]?.cards || 3;
+  const art = packArt3d(type, title, n);
+  pack.innerHTML = `<div class="pack3d"><div class="ply p3"></div><div class="ply p2"></div><div class="ply p1"></div>${art}<div class="plastic"></div><div class="rise"></div><div class="tearline"></div><div class="lidpiece">${art}</div></div><div class="packshadow"></div>`;
   stage.appendChild(pack);
   const direct = document.createElement('button'); direct.className = 'btn directbtn'; direct.textContent = 'Abrir direto';
   stage.appendChild(direct);
 
+  // inclinação 3D: dedo, giroscópio ou balanço suave quando parado
+  const p3 = pack.querySelector('.pack3d');
   const sheen = x => pack.style.setProperty('--sx', x.toFixed(3));
-  const onTilt = e => { if (e.gamma != null) sheen(Math.min(1, Math.max(0, (e.gamma + 45) / 90))); };
-  window.addEventListener('deviceorientation', onTilt);
+  const tiltPack = attachTilt(p3, { max: 16, onMove: (gx) => sheen(gx) });
 
   let start = null, torn = false;
   const tear = async () => {
     if (torn || skipped) return; torn = true; direct.remove();
-    window.removeEventListener('deviceorientation', onTilt);
     pack.style.setProperty('--t', '1');
     pack.classList.add('torn');
     drawn = run();
     const { cards, results } = drawn;
+    const rise = pack.querySelector('.rise');
+    cards.forEach((c, i) => { const b = document.createElement('i'); b.style.setProperty('--i', i); b.style.setProperty('--n', cards.length); rise.appendChild(b); });
     const glow = packGlow(cards);
     const best = Math.max(...cards.map(rank));
     hint.textContent = '';
@@ -130,6 +140,7 @@ export function showOpening({ type, title, run, restore, onDone, getState }) {
     pack.classList.add('charging', glow ? 'glowing' : 'plain');
     await wait(700 + best * 500);
     if (skipped) return;
+    tiltPack.stop();
     stage.innerHTML = '';
     showCards(cards, results, true);
   };
@@ -138,8 +149,6 @@ export function showOpening({ type, title, run, restore, onDone, getState }) {
     if (e.clientY - r.top < r.height * 0.3) { start = { x: e.clientX, w: r.width }; pack.setPointerCapture(e.pointerId); }
   });
   pack.addEventListener('pointermove', e => {
-    const r = pack.getBoundingClientRect();
-    sheen((e.clientX - r.left) / r.width);
     if (!start || torn) return;
     const t = Math.max(0, Math.min(1, Math.abs(e.clientX - start.x) / start.w));
     pack.style.setProperty('--t', t.toFixed(3));
