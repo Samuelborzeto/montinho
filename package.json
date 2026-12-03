@@ -9,6 +9,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
+    "sharp": "^0.35.6",
     "vite": "^6.4.6",
     "vitest": "^3.2.7"
   }
