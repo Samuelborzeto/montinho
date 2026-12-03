@@ -56,6 +56,7 @@ export async function mountApp(root, deps) {
     showOpening({ type: state.opening.type, restore: { cards, results: state.opening.results || [] }, onDone: () => { overlay = false; ctx.set(finishOpening(state)); } });
   }
   tick();
+  deps.onState?.(state, now());
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tick(); });
   setInterval(() => { if (document.visibilityState === 'visible' && tab === 'coletar') tick(); }, 30000);
   return ctx;
