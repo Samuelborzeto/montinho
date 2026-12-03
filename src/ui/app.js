@@ -7,6 +7,7 @@ import { renderCollect } from './collect.js';
 import { renderAlbum } from './album.js';
 import { packSvg } from './packart.js';
 import { ICON } from './icons.js';
+import { getTheme, applyTheme } from './theme.js';
 
 export async function mountApp(root, deps) {
   const { album, storage, rng, now } = deps;
@@ -15,6 +16,7 @@ export async function mountApp(root, deps) {
   let overlay = false;
   let selected = null; // { from: 'stash' | 'modo', type }
   const byId = Object.fromEntries(album.cards.map(c => [c.id, c]));
+  applyTheme(getTheme(), album);
 
   const validSelection = () => {
     if (selected?.from === 'stash' && state.stash.includes(selected.type)) return selected;
@@ -31,6 +33,7 @@ export async function mountApp(root, deps) {
     get state() { return state; },
     get selected() { return validSelection(); },
     select(sel) { selected = sel; render(); },
+    setTheme(t) { applyTheme(t, album); render(); },
     set(next) { commit(next); render(); },
     toast(msg) {
       const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; t.setAttribute('role', 'status');

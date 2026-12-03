@@ -2,6 +2,7 @@ import { collect, localDay } from '../core/clock.js';
 import { CONFIG, PACK_TYPES } from '../core/config.js';
 import { PACK_STYLE, packSvg } from './packart.js';
 import { ICON } from './icons.js';
+import { themeButton } from './theme.js';
 
 const H = 3600e3;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -42,7 +43,8 @@ export function renderCollect(ctx) {
   top.appendChild(el('span', 'wordmark', 'MONTINHO'));
   const fire = el('span', 'fire' + (state.streak.day && !streakPaused(state.streak, now()) ? '' : ' off'));
   fire.innerHTML = ICON.fire; fire.appendChild(document.createTextNode(`${state.streak.day} ${state.streak.day === 1 ? 'dia' : 'dias'}`));
-  top.appendChild(fire);
+  const topR = el('div', 'row'); topR.append(fire, themeButton(t => ctx.setTheme(t)));
+  top.appendChild(topR);
   wrap.appendChild(top);
 
   // chegando

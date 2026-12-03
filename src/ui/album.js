@@ -1,6 +1,7 @@
 import { renderCard } from './card.js';
 import { RARITIES } from '../core/config.js';
 import { renderBackup } from './backup.js';
+import { themeButton } from './theme.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
@@ -19,7 +20,8 @@ export function renderAlbum(ctx) {
   const head = el('div', 'albhead');
   const ttl = el('div'); ttl.append(el('h1', null, album.name), el('small', null, 'Álbum 0 · edição de teste'));
   const tot = el('div', 'total', String(owned.length)); tot.appendChild(el('span', null, `/${album.cards.length}`));
-  head.append(ttl, tot);
+  const right = el('div', 'row'); right.append(tot, themeButton(t => ctx.setTheme(t)));
+  head.append(ttl, right);
   wrap.appendChild(head);
   const pr = el('div', 'progress'); const bar = el('i'); bar.style.width = (owned.length / album.cards.length * 100) + '%'; pr.appendChild(bar);
   wrap.appendChild(pr);
