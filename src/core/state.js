@@ -1,0 +1,49 @@
+import { CONFIG } from './config.js';
+import { rollPack } from './packs.js';
+import { localDay } from './clock.js';
+
+export function newState(now) {
+  return {
+    v: 1, owned: {}, pile: {}, pending: [], stash: [],
+    clock: { lastArrival: now },
+    streak: { day: 0, lastDay: null },
+    ansiedade: { on: false, day: null, count: 0 },
+    opening: null,
+  };
+}
+
+function addToPile(pile, id, key) {
+  const cur = pile[id] || { dup: 0, modo: 0 };
+  return { ...pile, [id]: { ...cur, [key]: cur[key] + 1 } };
+}
+
+export function openFromStash(state, index, album, rng) {
+  const type = state.stash[index];
+  if (!type) throw new Error('pack inexistente');
+  const cards = rollPack(type, album, rng);
+  let owned = state.owned, pile = state.pile;
+  const results = cards.map(c => {
+    if (owned[c.id]) { pile = addToPile(pile, c.id, 'dup'); return 'repetida'; }
+    owned = { ...owned, [c.id]: 1 };
+    return 'nova';
+  });
+  const stash = state.stash.filter((_, i) => i !== index);
+  const opening = { type, cards: cards.map(c => c.id), results, fromModo: false };
+  return { state: { ...state, owned, pile, stash, opening }, cards, results };
+}
+
+export function openAnsiedade(state, type, album, rng, now) {
+  if (!CONFIG.ansiedadePacks.includes(type)) throw new Error('pack não disponível no modo: ' + type);
+  const cards = rollPack(type, album, rng);
+  let pile = state.pile;
+  cards.forEach(c => { pile = addToPile(pile, c.id, 'modo'); });
+  const results = cards.map(() => 'modo');
+  const day = localDay(now);
+  const count = state.ansiedade.day === day ? state.ansiedade.count + 1 : 1;
+  const opening = { type, cards: cards.map(c => c.id), results, fromModo: true };
+  return { state: { ...state, pile, ansiedade: { ...state.ansiedade, day, count }, opening }, cards, results };
+}
+
+export function finishOpening(state) {
+  return { ...state, opening: null };
+}
