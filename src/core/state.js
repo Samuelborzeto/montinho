@@ -1,6 +1,7 @@
 import { CONFIG } from './config.js';
 import { rollPack } from './packs.js';
 import { localDay } from './clock.js';
+import { applyHolo, bumpDaily, isRareOrBetter } from './objectives.js';
 
 export function newState(now) {
   return {
@@ -9,6 +10,9 @@ export function newState(now) {
     streak: { day: 0, lastDay: null },
     ansiedade: { on: false, day: null, count: 0 },
     opening: null,
+    holo: 0,
+    daily: null,
+    achieved: [],
   };
 }
 
@@ -17,7 +21,7 @@ function addToPile(pile, id, key) {
   return { ...pile, [id]: { ...cur, [key]: cur[key] + 1 } };
 }
 
-export function openFromStash(state, index, album, rng) {
+export function openFromStash(state, index, album, rng, now = Date.now()) {
   const type = state.stash[index];
   if (!type) throw new Error('pack inexistente');
   const cards = rollPack(type, album, rng);
@@ -29,7 +33,10 @@ export function openFromStash(state, index, album, rng) {
   });
   const stash = state.stash.filter((_, i) => i !== index);
   const opening = { type, cards: cards.map(c => c.id), results, fromModo: false };
-  return { state: { ...state, owned, pile, stash, opening }, cards, results };
+  let next = { ...state, owned, pile, stash, opening };
+  next = bumpDaily(next, now, { opened: 1, rare: cards.filter(isRareOrBetter).length });
+  const h = applyHolo(next, cards);
+  return { state: h.state, cards, results, holoFilled: h.filled };
 }
 
 export function openAnsiedade(state, type, album, rng, now) {

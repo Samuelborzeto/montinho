@@ -38,28 +38,6 @@ export function renderAlbum(ctx) {
   });
   wrap.appendChild(grid);
 
-  const pileIds = Object.keys(state.pile).filter(id => state.pile[id].dup + state.pile[id].modo > 0);
-  const ps = el('section', 'panel');
-  ps.appendChild(el('h2', null, 'Montinho de bater'));
-  if (!pileIds.length) ps.appendChild(el('p', 'mut', 'Sem cartas repetidas ainda.'));
-  else {
-    const total = pileIds.reduce((s, id) => s + state.pile[id].dup + state.pile[id].modo, 0);
-    ps.appendChild(el('p', 'mut', `${total} cartas no montinho`));
-    const g = el('div', 'grid');
-    pileIds.map(id => ctx.byId[id]).filter(Boolean).sort((a, b) => a.num - b.num).forEach(c => {
-      const p = state.pile[c.id];
-      const box = el('div', 'pilecard');
-      const node = renderCard(c, { mini: true }); node.addEventListener('click', () => showDetails(c, ctx.state));
-      box.appendChild(node);
-      const lab = el('div', 'pilecount');
-      if (p.dup) lab.appendChild(el('span', null, `x${p.dup}`));
-      if (p.modo) lab.appendChild(el('span', 'm', `modo x${p.modo}`));
-      box.appendChild(lab);
-      g.appendChild(box);
-    });
-    ps.appendChild(g);
-  }
-  wrap.appendChild(ps);
   wrap.appendChild(renderBackup(ctx));
   return wrap;
 }

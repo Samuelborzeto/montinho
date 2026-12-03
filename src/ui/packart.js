@@ -1,5 +1,5 @@
 export const PACK_STYLE = {
-  azul: { body: '#1b2350', accent: '#3a4a9a', label: 'Pack' },
+  azul: { body: '#1b2350', accent: '#3a4a9a', label: 'Normal' },
   prata: { body: '#7d879e', accent: '#d5dbe6', label: 'Prata' },
   roxo: { body: '#4b1fa8', accent: '#9a6bff', label: 'Roxo' },
   dourado: { body: '#9a6c07', accent: '#ffd35a', label: 'Dourado' },

@@ -1,5 +1,6 @@
 import { CONFIG } from './config.js';
 import { weightedPick } from './rng.js';
+import { bumpDaily } from './objectives.js';
 
 const HOUR = 3600e3;
 const pad = n => String(n).padStart(2, '0');
@@ -33,8 +34,6 @@ export function collect(state, now) {
     streak = { day, lastDay: today };
     if (CONFIG.streakRewards[day]) rewards.push(CONFIG.streakRewards[day]);
   }
-  return {
-    state: { ...state, pending: [], stash: state.stash.concat(state.pending, rewards), streak },
-    rewards,
-  };
+  const next = { ...state, pending: [], stash: state.stash.concat(state.pending, rewards), streak };
+  return { state: bumpDaily(next, now, { collected: 1 }), rewards };
 }

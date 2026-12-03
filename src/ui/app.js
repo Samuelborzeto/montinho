@@ -5,6 +5,8 @@ import { PACK_TYPES, CONFIG } from '../core/config.js';
 import { showOpening } from './opening.js';
 import { renderCollect } from './collect.js';
 import { renderAlbum } from './album.js';
+import { renderGoals, claimableCount } from './goals.js';
+import { renderPile } from './pile.js';
 import { packSvg } from './packart.js';
 import { ICON } from './icons.js';
 import { getTheme, applyTheme } from './theme.js';
@@ -43,14 +45,15 @@ export async function mountApp(root, deps) {
     openSelected() {
       const sel = validSelection();
       if (!sel) return;
+      let holoFilled = false;
       const runFn = sel.from === 'stash'
-        ? s => openFromStash(s, s.stash.indexOf(sel.type), album, rng)
+        ? s => openFromStash(s, s.stash.indexOf(sel.type), album, rng, now())
         : s => openAnsiedade(s, sel.type, album, rng, now());
       overlay = true;
       showOpening({
         type: sel.type,
-        run: () => { const r = runFn(state); commit(r.state); return { cards: r.cards, results: r.results }; },
-        onDone: () => { overlay = false; ctx.set(finishOpening(state)); },
+        run: () => { const r = runFn(state); holoFilled = !!r.holoFilled; commit(r.state); return { cards: r.cards, results: r.results }; },
+        onDone: () => { overlay = false; ctx.set(finishOpening(state)); if (holoFilled) ctx.toast('Carregador cheio: ganhou um pack arco-íris!'); },
         getState: () => state,
       });
     },
@@ -61,8 +64,9 @@ export async function mountApp(root, deps) {
     b.setAttribute('aria-selected', String(tab === id));
     b.innerHTML = `<span class="ico">${ICON[id]}</span>`;
     b.appendChild(document.createTextNode(label));
-    if (id === 'coletar' && state.pending.length) {
-      const d = document.createElement('span'); d.className = 'dot'; d.textContent = state.pending.length > 99 ? '99+' : state.pending.length;
+    const n = id === 'coletar' ? state.pending.length : id === 'objetivos' ? claimableCount(ctx) : 0;
+    if (n) {
+      const d = document.createElement('span'); d.className = 'dot'; d.textContent = n > 99 ? '99+' : n;
       b.querySelector('.ico').appendChild(d);
     }
     b.addEventListener('click', () => { tab = id; render(); window.scrollTo(0, 0); });
@@ -73,7 +77,8 @@ export async function mountApp(root, deps) {
     if (overlay) return;
     root.innerHTML = '';
     const screen = document.createElement('main'); screen.className = 'screen';
-    screen.appendChild(tab === 'coletar' ? renderCollect(ctx) : renderAlbum(ctx));
+    const screens = { coletar: renderCollect, objetivos: renderGoals, album: renderAlbum, montinho: renderPile };
+    screen.appendChild(screens[tab](ctx));
     const nav = document.createElement('nav'); nav.className = 'tabs';
     const sel = validSelection();
     const ob = document.createElement('button'); ob.className = 'openbtn';
@@ -85,7 +90,7 @@ export async function mountApp(root, deps) {
     } else {
       ob.disabled = true; ob.innerHTML = '<b>SEM PACK</b>';
     }
-    nav.append(tabButton('coletar', 'Coletar'), ob, tabButton('album', 'Álbum'));
+    nav.append(tabButton('coletar', 'Coletar'), tabButton('objetivos', 'Objetivos'), ob, tabButton('album', 'Álbum'), tabButton('montinho', 'Montinho'));
     root.append(screen, nav);
   }
 
