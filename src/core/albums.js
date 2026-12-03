@@ -28,5 +28,14 @@ export function migrate(state) {
   const achieved = (state.achieved || []).map(id => (/^album\d+$/.test(id) ? 'cidades:' + id : id));
   const pile = {};
   for (const [id, p] of Object.entries(state.pile || {})) if (p.dup > 0) pile[id] = { dup: p.dup, modo: 0 };
-  return { ...state, achieved, pile };
+  const out = { ...state, achieved, pile };
+  if (state.statsFix) return out;
+  // conta toda carta já tirada em pack normal: as da coleção + as repetidas do montinho
+  const rar = Object.fromEntries(ALBUMS.flatMap(a => a.cards).map(c => [c.id, c.rarity]));
+  const cards = {};
+  const add = (id, n) => { const r = rar[id]; if (r && n > 0) cards[r] = (cards[r] || 0) + n; };
+  Object.keys(state.owned || {}).forEach(id => add(id, 1));
+  Object.entries(pile).forEach(([id, p]) => add(id, p.dup));
+  const st = state.stats || { packs: {}, cards: {}, modo: 0 };
+  return { ...out, statsFix: 1, stats: { ...st, cards } };
 }

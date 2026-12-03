@@ -67,3 +67,20 @@ describe('conquistas por álbum', () => {
     expect(claim({ ...s, owned }, 'cidades:album10', T, cidades).stash).toEqual([]);
   });
 });
+
+describe('estatísticas antigas', () => {
+  it('recontam as cartas pelo que já está na coleção e no montinho', () => {
+    const h = cidades.cards.filter(c => c.rarity === 'holo');
+    const com = cidades.cards.find(c => c.rarity === 'comum');
+    const s = { ...newState(T), owned: { [h[0].id]: 1, [h[1].id]: 1, [com.id]: 1 }, pile: { [com.id]: { dup: 2, modo: 0 } },
+      stats: { packs: { azul: 3 }, cards: { holo: 1 }, modo: 0 } };
+    const m = migrate(s);
+    expect(m.stats.cards).toEqual({ holo: 2, comum: 3 });
+    expect(m.stats.packs).toEqual({ azul: 3 });
+    expect(m.statsFix).toBe(1);
+  });
+  it('recontagem roda uma vez só', () => {
+    const s = { ...newState(T), statsFix: 1, stats: { packs: {}, cards: { holo: 9 }, modo: 0 } };
+    expect(migrate(s).stats.cards).toEqual({ holo: 9 });
+  });
+});
