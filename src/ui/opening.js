@@ -19,31 +19,58 @@ export function showOpening({ type, run, restore, onDone }) {
   const hint = ov.querySelector('.op-hint'), stage = ov.querySelector('.op-stage'), table = ov.querySelector('.op-table'), done = ov.querySelector('.op-done');
   done.addEventListener('click', () => { ov.remove(); onDone(); });
 
-  const showCards = (cards, results, faceDown) => {
+  // cartas na mão: a mais rara primeiro, uma por vez, deslizando para o lado
+  const showCards = (cards0, results0, fresh) => {
+    const order = cards0.map((c, i) => i).sort((x, y) => rank(cards0[y]) - rank(cards0[x]));
+    const cards = order.map(i => cards0[i]), results = order.map(i => results0[i]);
     table.innerHTML = '';
-    let flipped = faceDown ? 0 : cards.length, busy = false;
-    cards.forEach((c, i) => {
-      const el = renderCard(c, { faceDown, badge: results[i] });
-      el.setAttribute('role', 'button'); el.tabIndex = 0;
-      el.setAttribute('aria-label', faceDown ? 'Virar carta' : c.name);
-      el.style.animationDelay = (i * 120) + 'ms';
-      el.classList.add('deal');
-      const flip = () => {
-        if (busy || el.classList.contains('open')) return;
-        const reveal = () => {
-          el.classList.remove('charge'); el.classList.add('open'); el.setAttribute('aria-label', c.name);
-          busy = false; flipped++;
-          if (flipped === cards.length) { done.hidden = false; hint.textContent = ''; }
-        };
-        const rk = rank(c);
-        if (rk === 0) return reveal();
-        busy = true; el.classList.add('charge'); setTimeout(reveal, 400 + rk * 350);
-      };
-      el.addEventListener('click', flip);
-      el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
-      table.appendChild(el);
+    table.className = 'op-hand';
+    const rail = document.createElement('div'); rail.className = 'hand-rail';
+    const dots = document.createElement('div'); dots.className = 'hand-dots';
+    const els = cards.map((c, i) => {
+      const slide = document.createElement('div'); slide.className = 'hand-slide';
+      const spin = document.createElement('div'); spin.className = 'spin' + (fresh ? ' fly' : '');
+      spin.style.animationDelay = (fresh ? i * 140 : 0) + 'ms';
+      const el = renderCard(c, { faceDown: fresh, badge: results[i] });
+      el.setAttribute('aria-label', c.name);
+      spin.appendChild(el); slide.appendChild(spin); rail.appendChild(slide);
+      const d = document.createElement('i'); d.dataset.r = c.rarity; dots.appendChild(d);
+      return el;
     });
-    if (faceDown) hint.textContent = 'Toque nas cartas para virar'; else done.hidden = false;
+    table.append(rail, dots);
+    let opened = fresh ? 0 : cards.length;
+    const reveal = i => {
+      const el = els[i];
+      if (el.classList.contains('open') || el.classList.contains('charge')) return;
+      const rk = rank(cards[i]);
+      const go = () => {
+        el.classList.remove('charge'); el.classList.add('open');
+        opened++;
+        if (opened === cards.length) { done.hidden = false; }
+      };
+      if (rk === 0) return go();
+      el.classList.add('charge'); setTimeout(go, 400 + rk * 350);
+    };
+    let cur = -1;
+    const setActive = i => {
+      if (i === cur) return; cur = i;
+      [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i));
+      hint.textContent = cards.length > 1 ? `${i + 1} de ${cards.length} · arraste para o lado` : '';
+      if (fresh) reveal(i);
+    };
+    rail.addEventListener('scroll', () => {
+      const i = Math.round(rail.scrollLeft / rail.clientWidth);
+      setActive(Math.max(0, Math.min(cards.length - 1, i)));
+    }, { passive: true });
+    const goTo = i => rail.children[i]?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    ov.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') goTo(cur + 1);
+      if (e.key === 'ArrowLeft') goTo(cur - 1);
+    });
+    rail.tabIndex = 0;
+    if (fresh) setTimeout(() => setActive(0), 900 + 140 * Math.min(cards.length, 1));
+    else { setActive(0); done.hidden = false; }
+    setTimeout(() => rail.focus({ preventScroll: true }), 50);
   };
 
   if (restore) { showCards(restore.cards, restore.results, false); return; }

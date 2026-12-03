@@ -47,3 +47,8 @@ export function openAnsiedade(state, type, album, rng, now) {
 export function finishOpening(state) {
   return { ...state, opening: null };
 }
+
+export function grantWelcome(state) {
+  if (state.welcome) return state;
+  return { ...state, pending: state.pending.concat(CONFIG.welcomePacks), welcome: true };
+}

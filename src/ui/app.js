@@ -1,6 +1,6 @@
 import './styles.css';
 import { accrue } from '../core/clock.js';
-import { finishOpening, openFromStash, openAnsiedade } from '../core/state.js';
+import { finishOpening, openFromStash, openAnsiedade, grantWelcome } from '../core/state.js';
 import { PACK_TYPES, CONFIG } from '../core/config.js';
 import { showOpening } from './opening.js';
 import { renderCollect } from './collect.js';
@@ -12,6 +12,7 @@ import { getTheme, applyTheme } from './theme.js';
 export async function mountApp(root, deps) {
   const { album, storage, rng, now } = deps;
   let state = await storage.load(now());
+  if (!state.welcome) { state = grantWelcome(state); storage.save(state); }
   let tab = 'coletar';
   let overlay = false;
   let selected = null; // { from: 'stash' | 'modo', type }

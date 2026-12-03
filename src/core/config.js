@@ -16,4 +16,5 @@ export const CONFIG = {
   streakRewards: { 3: 'roxo', 7: 'dourado', 30: 'arcoiris' },
   streakCycle: 30,
   ansiedadePacks: ['azul', 'prata', 'roxo'],
+  welcomePacks: ['azul', 'azul', 'azul', 'prata', 'roxo'],
 };

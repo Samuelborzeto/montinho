@@ -53,3 +53,24 @@ describe('estado do jogo', () => {
     expect(finishOpening(r.state).opening).toBe(null);
   });
 });
+
+import { grantWelcome } from '../src/core/state.js';
+import { CONFIG } from '../src/core/config.js';
+describe('presente de boas-vindas', () => {
+  it('quem nunca ganhou recebe os packs na hora', () => {
+    const s = grantWelcome(newState(T));
+    expect(s.pending).toEqual(CONFIG.welcomePacks);
+    expect(s.welcome).toBe(true);
+  });
+  it('vale também para quem já tinha o app instalado', () => {
+    const old = { ...newState(T), stash: ['azul'] };
+    delete old.welcome;
+    const s = grantWelcome(old);
+    expect(s.pending).toEqual(CONFIG.welcomePacks);
+    expect(s.stash).toEqual(['azul']);
+  });
+  it('só ganha uma vez', () => {
+    const s = grantWelcome(grantWelcome(newState(T)));
+    expect(s.pending).toEqual(CONFIG.welcomePacks);
+  });
+});
