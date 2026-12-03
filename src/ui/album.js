@@ -2,16 +2,9 @@ import { renderCard } from './card.js';
 import { RARITIES } from '../core/config.js';
 import { renderBackup } from './backup.js';
 import { themeButton } from './theme.js';
+import { showDetails } from './details.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-
-function zoom(card) {
-  const ov = el('div', 'zoom'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', card.name);
-  const c = renderCard(card); ov.appendChild(c);
-  ov.appendChild(el('p', 'mut', 'Toque para fechar'));
-  ov.addEventListener('click', () => ov.remove());
-  document.body.appendChild(ov);
-}
 
 export function renderAlbum(ctx) {
   const { state, album } = ctx;
@@ -40,7 +33,7 @@ export function renderAlbum(ctx) {
   album.cards.forEach(c => {
     const has = state.owned[c.id];
     const node = renderCard(c, has ? { mini: true } : { silhouette: true });
-    if (has) { node.tabIndex = 0; node.setAttribute('role', 'button'); node.setAttribute('aria-label', c.name); node.addEventListener('click', () => zoom(c)); }
+    if (has) { node.tabIndex = 0; node.setAttribute('role', 'button'); node.setAttribute('aria-label', c.name); node.addEventListener('click', () => showDetails(c, ctx.state)); }
     grid.appendChild(node);
   });
   wrap.appendChild(grid);
@@ -56,7 +49,7 @@ export function renderAlbum(ctx) {
     pileIds.map(id => ctx.byId[id]).filter(Boolean).sort((a, b) => a.num - b.num).forEach(c => {
       const p = state.pile[c.id];
       const box = el('div', 'pilecard');
-      const node = renderCard(c, { mini: true }); node.addEventListener('click', () => zoom(c));
+      const node = renderCard(c, { mini: true }); node.addEventListener('click', () => showDetails(c, ctx.state));
       box.appendChild(node);
       const lab = el('div', 'pilecount');
       if (p.dup) lab.appendChild(el('span', null, `x${p.dup}`));

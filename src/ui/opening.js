@@ -2,13 +2,14 @@ import { packSvg } from './packart.js';
 import { renderCard } from './card.js';
 import { packGlow } from '../core/packs.js';
 import { RARITIES } from '../core/config.js';
+import { showDetails } from './details.js';
 
 const rank = c => RARITIES.indexOf(c.rarity);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const GLOW_RGB = { roxo: '160,92,255', ouro: '255,197,61' };
 
 // run(): sorteia e salva; devolve { cards, results }. restore: { cards, results } já sorteados.
-export function showOpening({ type, run, restore, onDone }) {
+export function showOpening({ type, run, restore, onDone, getState }) {
   const ov = document.createElement('div');
   ov.className = 'opening';
   ov.innerHTML = `<p class="op-hint" aria-live="polite"></p>
@@ -30,14 +31,17 @@ export function showOpening({ type, run, restore, onDone }) {
     const els = cards.map((c, i) => {
       const slide = document.createElement('div'); slide.className = 'hand-slide';
       const spin = document.createElement('div'); spin.className = 'spin' + (fresh ? ' fly' : '');
-      spin.style.animationDelay = (fresh ? i * 140 : 0) + 'ms';
+      spin.style.animationDelay = (fresh ? i * 100 : 0) + 'ms';
       const el = renderCard(c, { faceDown: fresh, badge: results[i] });
       el.setAttribute('aria-label', c.name);
+      el.addEventListener('click', () => { if (el.classList.contains('open')) showDetails(c, getState?.()); });
       spin.appendChild(el); slide.appendChild(spin); rail.appendChild(slide);
       const d = document.createElement('i'); d.dataset.r = c.rarity; dots.appendChild(d);
       return el;
     });
-    table.append(rail, dots);
+    const more = document.createElement('button'); more.className = 'btn det-more'; more.textContent = 'Ver detalhes';
+    more.addEventListener('click', () => { if (cur >= 0) showDetails(cards[cur], getState?.()); });
+    table.append(rail, dots, more);
     let opened = fresh ? 0 : cards.length;
     const reveal = i => {
       const el = els[i];
@@ -49,7 +53,7 @@ export function showOpening({ type, run, restore, onDone }) {
         if (opened === cards.length) { done.hidden = false; }
       };
       if (rk === 0) return go();
-      el.classList.add('charge'); setTimeout(go, 400 + rk * 350);
+      el.classList.add('charge'); setTimeout(go, 250 + rk * 220);
     };
     let cur = -1;
     const setActive = i => {
@@ -68,7 +72,7 @@ export function showOpening({ type, run, restore, onDone }) {
       if (e.key === 'ArrowLeft') goTo(cur - 1);
     });
     rail.tabIndex = 0;
-    if (fresh) setTimeout(() => setActive(0), 900 + 140 * Math.min(cards.length, 1));
+    if (fresh) setTimeout(() => setActive(0), 600);
     else { setActive(0); done.hidden = false; }
     setTimeout(() => rail.focus({ preventScroll: true }), 50);
   };

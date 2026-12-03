@@ -51,6 +51,7 @@ export async function mountApp(root, deps) {
         type: sel.type,
         run: () => { const r = runFn(state); commit(r.state); return { cards: r.cards, results: r.results }; },
         onDone: () => { overlay = false; ctx.set(finishOpening(state)); },
+        getState: () => state,
       });
     },
   };
@@ -93,7 +94,7 @@ export async function mountApp(root, deps) {
   if (state.opening) {
     overlay = true;
     const cards = state.opening.cards.map(id => byId[id]).filter(Boolean);
-    showOpening({ type: state.opening.type, restore: { cards, results: state.opening.results || [] }, onDone: () => { overlay = false; ctx.set(finishOpening(state)); } });
+    showOpening({ type: state.opening.type, restore: { cards, results: state.opening.results || [] }, getState: () => state, onDone: () => { overlay = false; ctx.set(finishOpening(state)); } });
   }
   tick();
   deps.onState?.(state, now());

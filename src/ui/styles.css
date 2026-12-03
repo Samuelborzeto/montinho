@@ -219,11 +219,28 @@ body[data-theme=claro] .pilecount .m{color:#6e2ad6}
 .hand-rail::-webkit-scrollbar{display:none}
 .hand-slide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;justify-content:center;padding:24px 0 30px}
 .spin{width:min(300px,76vw);transform-style:preserve-3d}
-.spin.fly{animation:fly 1s cubic-bezier(.2,.8,.25,1) both}
+.spin.fly{animation:fly .7s cubic-bezier(.2,.8,.25,1) both}
 @keyframes fly{0%{transform:perspective(900px) translateY(45vh) scale(.2) rotateY(0) rotateZ(-25deg);opacity:0}15%{opacity:1}100%{transform:perspective(900px) translateY(0) scale(1) rotateY(1080deg) rotateZ(0)}}
 .spin .card{width:100%}
-.spin .card.open:not(.static) .inner{transition:transform .8s cubic-bezier(.3,1.4,.5,1)}
+.spin .card.open:not(.static) .inner{transition:transform .55s cubic-bezier(.3,1.4,.5,1)}
 .hand-dots{display:flex;gap:8px;margin-top:4px}
 .hand-dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.18);transition:transform .2s}
 .hand-dots i.on{transform:scale(1.4);background:#fff}
 .hand-dots i.on[data-r=rara]{background:var(--rar)}.hand-dots i.on[data-r=epica]{background:var(--epi)}.hand-dots i.on[data-r=lendaria]{background:var(--len)}.hand-dots i.on[data-r=holo]{background:var(--rbw)}
+
+/* detalhes */
+.det-more{margin-top:14px;font-size:14px;min-height:40px;padding:8px 18px}
+.details{position:fixed;inset:0;z-index:30;background:rgba(5,7,15,.88);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);overflow-y:auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:flex-start;animation:fadein .2s}
+@keyframes fadein{from{opacity:0}}
+.det-box{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;gap:16px;color:#eef1ff;animation:rise .3s cubic-bezier(.2,.8,.25,1)}
+@keyframes rise{from{transform:translateY(30px);opacity:0}}
+.det-card{width:min(230px,58vw)}
+.det-info{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:16px}
+.det-info h2{font-size:28px}
+.det-place{margin:2px 0 10px;color:#9aa3c7}
+.det-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.det-tags span{font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.08);color:#cdd3ef}
+.det-tags .det-num{font:700 13px "Barlow Condensed";letter-spacing:.04em}
+.det-about{margin:0;font-size:15px;line-height:1.6;color:#e3e7fb;user-select:text}
+.det-credit{margin:12px 0 0;font-size:12px;color:#9aa3c7}
+.details .btn{color:#eef1ff}

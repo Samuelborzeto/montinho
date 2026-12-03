@@ -17,5 +17,6 @@ describe('álbum Cidades', () => {
   it('ids únicos', () => { expect(new Set(album.cards.map(c => c.id)).size).toBe(80); });
   it('descrição curta', () => { album.cards.forEach(c => expect(c.desc.length, c.id).toBeLessThanOrEqual(90)); });
   it('toda foto existe', () => { album.cards.forEach(c => expect(existsSync('public/' + c.img), c.img).toBe(true)); });
+  it('toda carta tem um texto de detalhes', () => { album.cards.forEach(c => { expect(typeof c.about, c.id).toBe('string'); expect(c.about.length, c.id).toBeGreaterThan(80); expect(c.about.length, c.id).toBeLessThanOrEqual(360); }); });
   it('todo crédito começa com Foto:', () => { album.cards.forEach(c => expect(c.credit.startsWith('Foto: '), c.id).toBe(true)); });
 });
