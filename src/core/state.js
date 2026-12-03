@@ -1,7 +1,7 @@
 import { CONFIG } from './config.js';
 import { rollPack } from './packs.js';
 import { localDay } from './clock.js';
-import { applyHolo, bumpDaily, isRareOrBetter } from './objectives.js';
+import { applyHolo, bumpDaily, isRareOrBetter, isEpicOrBetter, isLegendOrBetter } from './objectives.js';
 
 export function newState(now) {
   return {
@@ -34,7 +34,11 @@ export function openFromStash(state, index, album, rng, now = Date.now()) {
   const stash = state.stash.filter((_, i) => i !== index);
   const opening = { type, cards: cards.map(c => c.id), results, fromModo: false };
   let next = { ...state, owned, pile, stash, opening, stats: bumpStats(state, type, cards, false) };
-  next = bumpDaily(next, now, { opened: 1, rare: cards.filter(isRareOrBetter).length });
+  next = bumpDaily(next, now, {
+    opened: 1, cards: cards.length, rare: cards.filter(isRareOrBetter).length, epic: cards.filter(isEpicOrBetter).length,
+    legend: cards.filter(isLegendOrBetter).length, fresh: results.filter(r => r === 'nova').length,
+    big: ['roxo', 'dourado', 'arcoiris'].includes(type) ? 1 : 0,
+  });
   const h = applyHolo(next, cards);
   return { state: h.state, cards, results, holoFilled: h.filled };
 }

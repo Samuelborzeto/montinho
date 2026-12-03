@@ -27,13 +27,16 @@ export function accrue(state, now, rng) {
 export function collect(state, now) {
   if (state.pending.length === 0) return { state, rewards: [] };
   const today = localDay(now);
-  let streak = state.streak;
+  let streak = state.streak, newDay = false;
   const rewards = [];
   if (streak.lastDay !== today) {
     const day = streak.day >= CONFIG.streakCycle ? 1 : streak.day + 1;
     streak = { day, lastDay: today };
+    newDay = true;
     if (CONFIG.streakRewards[day]) rewards.push(CONFIG.streakRewards[day]);
   }
-  const next = { ...state, pending: [], stash: state.stash.concat(state.pending, rewards), streak };
+  const st = state.stats || { packs: {}, cards: {}, modo: 0 };
+  const stats = newDay ? { ...st, days: (st.days || 0) + 1 } : st;
+  const next = { ...state, pending: [], stash: state.stash.concat(state.pending, rewards), streak, stats };
   return { state: bumpDaily(next, now, { collected: 1 }), rewards };
 }

@@ -389,3 +389,5 @@ body[data-theme=claro] .wallet{background:#fff;border-color:rgba(20,26,54,.12);c
 .shopitem.short .shopart{opacity:.75;filter:grayscale(.35)}
 body[data-theme=claro] .shopbtn:disabled{opacity:.7;color:var(--ink)}
 .card .front .place,.card .front .desc{color:rgba(255,255,255,.72)}
+.goal-coin{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:34px;flex:none;font:700 13px/1 "Barlow Condensed",sans-serif}
+.goal-coin .coin{width:22px;height:22px}

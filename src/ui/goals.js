@@ -1,11 +1,15 @@
-import { dailyObjectives, achievements, claim, HOLO_GOAL } from '../core/objectives.js';
+import { dailyObjectives, weeklyObjectives, tracks, achievements, claim, HOLO_GOAL } from '../core/objectives.js';
+import { ALBUMS } from '../core/albums.js';
 import { PACK_STYLE, packSvg } from './packart.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
 export function claimableCount(ctx) {
-  return dailyObjectives(ctx.state, ctx.now()).filter(o => o.done && !o.claimed).length
-    + achievements(ctx.state, ctx.album).filter(o => o.done && !o.claimed).length;
+  const ready = o => o.done && !o.claimed;
+  return dailyObjectives(ctx.state, ctx.now()).filter(ready).length
+    + weeklyObjectives(ctx.state, ctx.now()).filter(ready).length
+    + tracks(ctx.state, ctx.now(), ALBUMS).filter(ready).length
+    + achievements(ctx.state, ctx.album).filter(ready).length;
 }
 
 function untilMidnight(now) {
@@ -14,19 +18,25 @@ function untilMidnight(now) {
   return h ? `${h} h ${String(mm).padStart(2, '0')} min` : `${mm} min`;
 }
 
+const fmt = n => n.toLocaleString('pt-BR');
+const prizeText = r => typeof r === 'number' ? `${fmt(r)} moedas` : `pack ${PACK_STYLE[r].label.toLowerCase()}`;
+
 function goalRow(ctx, o) {
   const row = el('div', 'goal' + (o.claimed ? ' claimed' : o.done ? ' ready' : ''));
-  const mp = el('span', 'minipack'); mp.innerHTML = packSvg(o.reward, '');
+  let mp;
+  if (typeof o.reward === 'number') { mp = el('span', 'goal-coin'); mp.append(el('i', 'coin'), el('b', null, fmt(o.reward))); }
+  else { mp = el('span', 'minipack'); mp.innerHTML = packSvg(o.reward, ''); }
   const mid = el('div', 'goal-mid');
   mid.appendChild(el('p', 'goal-t', o.title));
   const bar = el('div', 'goal-bar'); const fill = el('i'); fill.style.width = (o.progress / o.goal * 100) + '%'; bar.appendChild(fill);
-  mid.append(bar, el('span', 'goal-n', `${o.progress}/${o.goal} · pack ${PACK_STYLE[o.reward].label.toLowerCase()}`));
+  const lvl = o.levels ? ` · nível ${o.level} de ${o.levels}` : '';
+  mid.append(bar, el('span', 'goal-n', `${fmt(o.progress)}/${fmt(o.goal)} · ${prizeText(o.reward)}${lvl}`));
   row.append(mp, mid);
   if (o.claimed) row.appendChild(el('span', 'goal-ok', 'Feito'));
   else {
     const b = el('button', 'btn' + (o.done ? ' primary' : ''), 'Resgatar');
     b.disabled = !o.done;
-    b.addEventListener('click', () => { ctx.set(claim(ctx.state, o.id, ctx.now(), ctx.album)); ctx.toast(`Ganhou pack ${PACK_STYLE[o.reward].label}`); });
+    b.addEventListener('click', () => { ctx.set(claim(ctx.state, o.id, ctx.now(), ctx.album, ALBUMS)); ctx.toast(`Ganhou ${prizeText(o.reward)}`); });
     row.appendChild(b);
   }
   return row;
@@ -36,7 +46,7 @@ export function renderGoals(ctx) {
   const { state, now } = ctx;
   const wrap = el('div');
   const head = el('div', 'albhead');
-  const ttl = el('div'); ttl.append(el('h1', null, 'Objetivos'), el('small', null, 'Cumpra e resgate packs'));
+  const ttl = el('div'); ttl.append(el('h1', null, 'Objetivos'), el('small', null, 'Cumpra e resgate moedas e packs'));
   head.appendChild(ttl); wrap.appendChild(head);
 
   // carregador da holográfica
@@ -59,10 +69,27 @@ export function renderGoals(ctx) {
   dailyObjectives(state, now()).forEach(o => dp.appendChild(goalRow(ctx, o)));
   wrap.appendChild(dp);
 
-  // conquistas
+  // da semana
+  const wp = el('section', 'panel');
+  const wh = el('div', 'panel-h'); wh.append(el('h2', null, 'Da semana'), el('small', null, 'renova na segunda'));
+  wp.appendChild(wh);
+  weeklyObjectives(state, now()).forEach(o => wp.appendChild(goalRow(ctx, o)));
+  wrap.appendChild(wp);
+
+  // trilhas: sobem de nível
+  const tp = el('section', 'panel');
+  tp.appendChild(el('h2', null, 'Trilhas'));
+  tracks(state, now(), ALBUMS).forEach(o => tp.appendChild(goalRow(ctx, o)));
+  wrap.appendChild(tp);
+
+  // conquistas do álbum ativo: só as que faltam
+  const all = achievements(state, ctx.album);
+  const open = all.filter(o => !o.claimed);
   const ap = el('section', 'panel');
-  ap.appendChild(el('h2', null, 'Conquistas'));
-  achievements(state, ctx.album).forEach(o => ap.appendChild(goalRow(ctx, o)));
+  const ah = el('div', 'panel-h'); ah.append(el('h2', null, `Conquistas · ${ctx.album.name}`), el('small', null, `${all.length - open.length} feitas`));
+  ap.appendChild(ah);
+  if (!open.length) ap.appendChild(el('p', 'mut', 'Todas feitas.'));
+  open.forEach(o => ap.appendChild(goalRow(ctx, o)));
   wrap.appendChild(ap);
   return wrap;
 }

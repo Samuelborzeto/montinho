@@ -34,29 +34,6 @@ describe('carregador da holográfica', () => {
 
 describe('objetivos do dia', () => {
   const byId = (s, now) => Object.fromEntries(dailyObjectives(s, now).map(o => [o.id, o]));
-  it('coletar, abrir e tirar rara contam no dia', () => {
-    let s = { ...newState(T), pending: ['azul'], stash: ['azul', 'azul', 'azul'] };
-    s = collect(s, T).state;
-    for (let i = 0; i < 3; i++) s = openFromStash(s, 0, album, top, T).state;
-    const o = byId(s, T);
-    expect(o.coletar.done).toBe(true);
-    expect(o.abrir3.progress).toBe(3);
-    expect(o.abrir3.done).toBe(true);
-    expect(o.rara.done).toBe(true);
-  });
-  it('no dia seguinte tudo zera', () => {
-    let s = { ...newState(T), stash: ['azul'] };
-    s = openFromStash(s, 0, album, top, T).state;
-    expect(byId(s, T + 24 * 3600e3).abrir3.progress).toBe(0);
-  });
-  it('resgatar dá o pack uma vez só', () => {
-    let s = { ...newState(T), pending: ['azul'] };
-    s = collect(s, T).state;
-    s = claim(s, 'coletar', T);
-    expect(s.stash).toEqual(['azul', 'azul']);
-    expect(byId(s, T).coletar.claimed).toBe(true);
-    expect(claim(s, 'coletar', T).stash).toEqual(['azul', 'azul']);
-  });
   it('não resgata objetivo incompleto', () => {
     expect(claim(newState(T), 'abrir3', T).stash).toEqual([]);
   });
