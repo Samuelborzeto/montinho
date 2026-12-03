@@ -12,7 +12,7 @@ const withPreviewSeed = backend => {
     if (v || key !== 'montinho:state') return v;
     const t = now();
     const owned = Object.fromEntries(ALBUMS.slice(0, 4).flatMap(a => a.cards).map(c => [c.id, 1]));
-    return JSON.stringify({ v: 1, owned, achieved: ['cidades:album10', 'cidades:album20', 'cidades:metade', 'cidades:completo'], stats: { packs: { azul: 31, prata: 9, roxo: 4, dourado: 2, arcoiris: 1 }, cards: { comum: 70, rara: 31, epica: 12, lendaria: 4, holo: 2 }, modo: 14 }, pile: {}, pending: ['azul', 'azul', 'prata'], stash: ['azul', 'azul', 'prata', 'roxo', 'dourado', 'arcoiris'], clock: { lastArrival: t - 40 * 60000 }, streak: { day: 0, lastDay: null }, ansiedade: { on: false, day: null, count: 0 }, opening: null });
+    return JSON.stringify({ v: 1, owned, achieved: ['cidades:album10', 'cidades:album20', 'cidades:metade', 'cidades:completo'], stats: { packs: { azul: 31, prata: 9, roxo: 4, dourado: 2, arcoiris: 1 }, cards: { comum: 70, rara: 31, epica: 12, lendaria: 4, holo: 2 }, modo: 14 }, coins: 180, pile: Object.fromEntries(ALBUMS[0].cards.slice(0, 40).map((c, i) => [c.id, { dup: 1 + (i % 4), modo: 0 }])), pending: ['azul', 'azul', 'prata'], stash: ['azul', 'azul', 'prata', 'roxo', 'dourado', 'arcoiris'], clock: { lastArrival: t - 40 * 60000 }, streak: { day: 0, lastDay: null }, ansiedade: { on: false, day: null, count: 0 }, opening: null });
   } };
 };
 capacitorBackend().then(backend => mountApp(document.getElementById('app'), {
