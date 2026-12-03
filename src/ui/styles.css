@@ -321,3 +321,7 @@ body.ansioso::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
 body[data-theme=claro].ansioso .panel{border-color:rgba(255,59,78,.7)}
 body[data-theme=claro].ansioso .openbtn{box-shadow:0 0 0 4px #eef0f8,0 0 0 6px #ff3b4e,0 0 22px rgba(255,59,78,.5)}
 @media (prefers-reduced-motion:reduce){body.ansioso::after{animation:none;opacity:.8}}
+/* pular */
+.op-skip{position:fixed;bottom:calc(22px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:11;padding:10px 26px;background:rgba(255,255,255,.08)}
+.op-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(360px,92vw);margin:0 auto;align-content:start}
+.op-sum .card{cursor:pointer}

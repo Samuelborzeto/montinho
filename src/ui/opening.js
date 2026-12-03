@@ -12,16 +12,38 @@ const GLOW_RGB = { roxo: '160,92,255', ouro: '255,197,61' };
 export function showOpening({ type, title, run, restore, onDone, getState }) {
   const ov = document.createElement('div');
   ov.className = 'opening';
-  ov.innerHTML = `<p class="op-hint" aria-live="polite"></p>
+  ov.innerHTML = `<button class="btn op-skip">Pular ›</button>
+<p class="op-hint" aria-live="polite"></p>
 <div class="op-stage"></div>
 <div class="op-table"></div>
 <div class="op-actions"><button class="btn primary op-done" hidden>Pronto</button></div>`;
   document.body.appendChild(ov);
   const hint = ov.querySelector('.op-hint'), stage = ov.querySelector('.op-stage'), table = ov.querySelector('.op-table'), done = ov.querySelector('.op-done');
   done.addEventListener('click', () => { ov.remove(); onDone(); });
+  const skipBtn = ov.querySelector('.op-skip');
+  let drawn = null, skipped = false, draw = null;
+
+  // pular: mostra todas as cartas de uma vez, já abertas
+  const showSummary = () => {
+    skipped = true; skipBtn.remove();
+    if (!drawn) drawn = draw();
+    const { cards: cs, results: rs } = drawn;
+    const order = cs.map((c, i) => i).sort((x, y) => rank(cs[y]) - rank(cs[x]));
+    stage.innerHTML = ''; table.innerHTML = ''; table.className = 'op-sum';
+    hint.textContent = `${cs.length} cartas`;
+    order.forEach(i => {
+      const el = renderCard(cs[i], { mini: true, badge: rs[i] });
+      el.setAttribute('aria-label', cs[i].name); el.tabIndex = 0;
+      el.addEventListener('click', () => showDetails(cs[i], getState?.()));
+      table.appendChild(el);
+    });
+    done.hidden = false;
+  };
+  skipBtn.addEventListener('click', showSummary);
 
   // cartas na mão: a mais rara primeiro, uma por vez, deslizando para o lado
   const showCards = (cards0, results0, fresh) => {
+    if (skipped) return;
     const order = cards0.map((c, i) => i).sort((x, y) => rank(cards0[y]) - rank(cards0[x]));
     const cards = order.map(i => cards0[i]), results = order.map(i => results0[i]);
     table.innerHTML = '';
@@ -50,7 +72,7 @@ export function showOpening({ type, title, run, restore, onDone, getState }) {
       const go = () => {
         el.classList.remove('charge'); el.classList.add('open');
         opened++;
-        if (opened === cards.length) { done.hidden = false; }
+        if (opened === cards.length) { done.hidden = false; skipBtn.remove(); }
       };
       if (rk === 0) return go();
       el.classList.add('charge'); setTimeout(go, 250 + rk * 220);
@@ -73,11 +95,12 @@ export function showOpening({ type, title, run, restore, onDone, getState }) {
     });
     rail.tabIndex = 0;
     if (fresh) setTimeout(() => setActive(0), 600);
-    else { setActive(0); done.hidden = false; }
+    else { setActive(0); done.hidden = false; skipBtn.remove(); }
     setTimeout(() => rail.focus({ preventScroll: true }), 50);
   };
 
-  if (restore) { showCards(restore.cards, restore.results, false); return; }
+  draw = () => run();
+  if (restore) { drawn = restore; showCards(restore.cards, restore.results, false); return; }
 
   hint.textContent = 'Arraste o dedo na borda de cima para rasgar';
   const pack = document.createElement('div');
@@ -94,17 +117,19 @@ export function showOpening({ type, title, run, restore, onDone, getState }) {
 
   let start = null, torn = false;
   const tear = async () => {
-    if (torn) return; torn = true; direct.remove();
+    if (torn || skipped) return; torn = true; direct.remove();
     window.removeEventListener('deviceorientation', onTilt);
     pack.style.setProperty('--t', '1');
     pack.classList.add('torn');
-    const { cards, results } = run();
+    drawn = run();
+    const { cards, results } = drawn;
     const glow = packGlow(cards);
     const best = Math.max(...cards.map(rank));
     hint.textContent = '';
     if (glow) pack.style.setProperty('--g', GLOW_RGB[glow]);
     pack.classList.add('charging', glow ? 'glowing' : 'plain');
     await wait(700 + best * 500);
+    if (skipped) return;
     stage.innerHTML = '';
     showCards(cards, results, true);
   };
