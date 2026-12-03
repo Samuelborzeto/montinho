@@ -2,6 +2,8 @@ import { renderCard } from './card.js';
 import { RARITIES } from '../core/config.js';
 import { themeButton } from './theme.js';
 import { showDetails } from './details.js';
+import { renderCover, showCover } from './cover.js';
+import { hasCover } from '../core/covers.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
@@ -18,6 +20,14 @@ export function renderAlbum(ctx, album) {
   wrap.appendChild(head);
   const pr = el('div', 'progress'); const bar = el('i'); bar.style.width = (owned.length / album.cards.length * 100) + '%'; pr.appendChild(bar);
   wrap.appendChild(pr);
+
+  // capa: trancada até completar o álbum
+  const cv = el('div', 'cover-slot');
+  const open = hasCover(state, album);
+  const node = renderCover(album, { locked: !open });
+  if (open) { node.tabIndex = 0; node.setAttribute('role', 'button'); node.addEventListener('click', () => showCover(album)); }
+  cv.appendChild(node);
+  wrap.appendChild(cv);
 
   // uma faixa por raridade, da mais rara para a mais comum
   const RLABEL = { holo: 'Holográficas', lendaria: 'Lendárias', epica: 'Épicas', rara: 'Raras', comum: 'Comuns' };

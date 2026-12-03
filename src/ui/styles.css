@@ -391,3 +391,53 @@ body[data-theme=claro] .shopbtn:disabled{opacity:.7;color:var(--ink)}
 .card .front .place,.card .front .desc{color:rgba(255,255,255,.72)}
 .goal-coin{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:34px;flex:none;font:700 13px/1 "Barlow Condensed",sans-serif}
 .goal-coin .coin{width:22px;height:22px}
+/* capa do álbum (raridade mítica) */
+.cover-slot{display:flex;justify-content:center;margin:18px 0 4px}
+.cover-slot>.cover,.cover-slot>.cover-tilt{width:min(190px,48vw)}
+.cover{position:relative;aspect-ratio:5/7;border-radius:14px;overflow:hidden;background:#0b0718;box-shadow:0 0 0 3px #e3a92a,0 0 0 6px #2a1a05,0 14px 34px rgba(0,0,0,.55),0 0 34px rgba(227,169,42,.45);cursor:pointer}
+.cover .coverart{position:absolute;inset:0;width:100%;height:100%}
+.cover .cv-foil{position:absolute;inset:-50%;background:conic-gradient(from 0deg,transparent 0 20%,rgba(255,241,184,.35) 25%,transparent 30% 55%,rgba(196,91,255,.3) 60%,transparent 65% 85%,rgba(62,230,196,.3) 90%,transparent 95%);mix-blend-mode:overlay;animation:cvspin 6s linear infinite;pointer-events:none}
+.cover .cv-glare{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at calc(var(--gx,.5)*100%) calc(var(--gy,.3)*100%),rgba(255,255,255,.45),transparent 45%);mix-blend-mode:soft-light}
+.cover .cv-tag{position:absolute;top:8px;right:9px;font:700 11px/1 "Barlow Condensed",sans-serif;letter-spacing:.06em;color:#fff1b8;text-shadow:0 1px 3px #000}
+.cover .cv-rar{position:absolute;top:8px;left:9px;padding:2px 7px;border-radius:999px;font:700 10px/1.3 "Barlow Condensed",sans-serif;letter-spacing:.14em;color:#2a1a05;background:linear-gradient(90deg,#fff1b8,#e3a92a,#fff1b8);background-size:200% 100%;animation:rbw 2.4s linear infinite}
+.cover .tw{animation:twinkle 2.6s var(--d,0s) ease-in-out infinite}
+.cover .ember{animation:ember 4s var(--d,0s) linear infinite}
+.cover .streak{animation:streak 1.4s var(--d,0s) linear infinite}
+.cover .comet{animation:comet 5s ease-in-out infinite}
+.cover .smoke{animation:smoke 3s ease-in-out infinite alternate}
+@keyframes cvspin{to{transform:rotate(360deg)}}
+@keyframes twinkle{50%{opacity:.15}}
+@keyframes ember{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-160px);opacity:0}}
+@keyframes streak{from{transform:translateX(-60px)}to{transform:translateX(260px)}}
+@keyframes comet{0%,60%{opacity:0;transform:translate(0,0)}70%{opacity:1}100%{opacity:0;transform:translate(160px,80px)}}
+@keyframes smoke{to{transform:translateX(6px) scaleY(1.08)}}
+.cover.locked{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:default;background:repeating-linear-gradient(135deg,#120c1f 0 10px,#0d0818 10px 20px);box-shadow:0 0 0 2px rgba(227,169,42,.55),0 0 0 5px #120c1f,0 10px 24px rgba(0,0,0,.45);color:#e3a92a}
+.cover.locked .cv-lock{width:38px;height:38px;animation:breathe2 2.4s ease-in-out infinite}
+.cover.locked .cv-lock svg{width:100%;height:100%}
+.cover.locked b{font:700 30px/1 "Barlow Condensed",sans-serif;letter-spacing:.1em;opacity:.8}
+.cover.locked span{font:700 16px/1 "Barlow Condensed",sans-serif;letter-spacing:.3em;opacity:.6}
+.albcover.hascover{background:#0b0718;box-shadow:0 0 0 2px #e3a92a}
+.albcover.hascover svg{width:100%;height:100%}
+/* tela da capa */
+.cover-ov{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 45%,#2a1a05 0%,#05030b 70%);padding:24px;overflow:hidden}
+.cover-ov .cv-rays{position:absolute;left:50%;top:45%;width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;background:repeating-conic-gradient(rgba(255,214,120,.12) 0 6deg,transparent 6deg 18deg);animation:cvspin 30s linear infinite;pointer-events:none}
+.cover-ov .cv-top{position:relative;margin:0;font:700 15px/1 "Barlow Condensed",sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#fff1b8}
+.cover-ov .cv-stage{position:relative;width:min(260px,64vw);aspect-ratio:5/7}
+.cover-ov .cv-stage>*{position:absolute;inset:0;width:100%}
+.cover-ov .cv-bottom{position:relative;margin:0;font:700 22px/1.1 "Barlow Condensed",sans-serif;color:#fff;text-align:center}
+.cover-ov .cv-done{position:relative}
+/* revelação: cadeado treme, racha de luz, clarão, capa aparece */
+.cover-ov.reveal .cv-rays,.cover-ov.reveal .cv-bottom,.cover-ov.reveal .cv-done{opacity:0}
+.cover-ov.reveal .cv-pop{opacity:0;transform:scale(.6)}
+.cover-ov.reveal.go .cover.locked{animation:cvshake .5s .4s 3,cvburst .5s 1.9s forwards}
+.cover-ov.reveal.go .cv-stage::after{content:"";position:absolute;inset:-40%;border-radius:50%;background:radial-gradient(circle,#fff 0%,rgba(255,241,184,.9) 25%,transparent 60%);opacity:0;animation:cvflash 1s 2s forwards;pointer-events:none}
+.cover-ov.reveal.go .cv-pop{animation:cvin .9s 2.25s cubic-bezier(.2,1.3,.4,1) forwards}
+.cover-ov.reveal.go .cv-rays{animation:cvspin 30s linear infinite,cvfade .8s 2.2s forwards}
+.cover-ov.reveal.go .cv-bottom{animation:cvfade .6s 2.9s forwards}
+.cover-ov.reveal.go .cv-done{animation:cvfade .6s 3.3s forwards}
+@keyframes cvshake{25%{transform:rotate(-4deg) scale(1.02)}75%{transform:rotate(4deg) scale(1.02)}}
+@keyframes cvburst{to{transform:scale(1.25);opacity:0;filter:brightness(3)}}
+@keyframes cvflash{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+@keyframes cvin{to{opacity:1;transform:scale(1)}}
+@keyframes cvfade{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.cover .cv-foil,.cover-ov .cv-rays{animation:none}}

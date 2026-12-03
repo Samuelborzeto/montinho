@@ -12,6 +12,8 @@ import { ICON } from './icons.js';
 import { getTheme, applyTheme } from './theme.js';
 import { ALBUMS, activeAlbum, migrate } from '../core/albums.js';
 import { renderCollection } from './collection.js';
+import { coversToReveal, markCoverSeen } from '../core/covers.js';
+import { showCover } from './cover.js';
 
 export async function mountApp(root, deps) {
   const { storage, rng, now } = deps;
@@ -81,8 +83,17 @@ export async function mountApp(root, deps) {
     return b;
   }
 
+  function revealCovers() {
+    const next = coversToReveal(state)[0];
+    if (!next || overlay) return false;
+    overlay = true;
+    showCover(next, { reveal: true, onDone: () => { overlay = false; commit(markCoverSeen(state, next.id)); if (!revealCovers()) render(); } });
+    return true;
+  }
+
   function render() {
     if (overlay) return;
+    if (revealCovers()) return;
     root.innerHTML = '';
     const screen = document.createElement('main'); screen.className = 'screen';
     document.body.classList.toggle('ansioso', !!state.ansiedade.on);

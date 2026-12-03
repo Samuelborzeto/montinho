@@ -3,6 +3,7 @@ import { RARITIES } from '../core/config.js';
 import { PACK_STYLE, packSvg } from './packart.js';
 import { renderBackup } from './backup.js';
 import { themeButton } from './theme.js';
+import { coverSvg } from './coverart.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const RLABEL = { comum: 'Comum', rara: 'Rara', epica: 'Épica', lendaria: 'Lendária', holo: 'Holográfica' };
@@ -15,7 +16,8 @@ function albumRow(ctx, album, prev) {
   const row = el('div', 'albrow' + (open ? '' : ' locked'));
   const cover = el('div', 'albcover');
   const first = album.cards.find(c => c.rarity === 'holo') || album.cards[0];
-  if (open) { const img = el('img'); img.alt = ''; img.src = first.img; img.loading = 'lazy'; if (album.fit === 'contain') img.style.objectFit = 'contain'; cover.appendChild(img); }
+  if (open && isComplete(state, album)) { cover.classList.add('hascover'); cover.innerHTML = coverSvg(album); }
+  else if (open) { const img = el('img'); img.alt = ''; img.src = first.img; img.loading = 'lazy'; if (album.fit === 'contain') img.style.objectFit = 'contain'; cover.appendChild(img); }
   else cover.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
   const info = el('div', 'albinfo');
   info.append(el('small', null, album.tag || ''), el('b', null, album.name));
