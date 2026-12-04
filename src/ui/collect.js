@@ -6,6 +6,8 @@ import { activeAlbum } from '../core/albums.js';
 import { HOLO_GOAL } from '../core/objectives.js';
 import { claimableCount } from './goals.js';
 import { renderCover } from './cover.js';
+import { showQuiz } from './quiz.js';
+import { quizToday, QUIZ } from '../core/quiz.js';
 import { ICON } from './icons.js';
 import { themeButton } from './theme.js';
 
@@ -90,6 +92,15 @@ export function renderCollect(ctx) {
   const timer = el('p', 'hero-timer'); timer.innerHTML = ICON.clock; timer.appendChild(document.createTextNode(state.pending.length ? ` próximo em ${timeLeft(next)}` : ' um pack novo chega a cada hora'));
   hero.appendChild(timer);
   wrap.appendChild(hero);
+
+  // quiz das suas cartas: o caminho do esforço
+  const qt = quizToday(state, now());
+  const qc = el('button', 'quizcard');
+  const qi = el('div');
+  qi.append(el('small', null, 'Quiz'), el('b', null, 'Quiz das suas cartas'), el('span', null, qt.correct < QUIZ.fullPerDay ? `${qt.correct}/${QUIZ.fullPerDay} acertos hoje · ${QUIZ.reward} moedas cada` : `${qt.correct} acertos hoje · agora vale ${QUIZ.after} moeda`));
+  qc.append(el('span', 'quizcard-ico', '?'), qi, el('span', 'quizcard-go', 'Jogar'));
+  qc.addEventListener('click', () => showQuiz(ctx));
+  wrap.appendChild(qc);
 
   // atalhos: álbum atual, objetivos, carregador
   const album = activeAlbum(state);

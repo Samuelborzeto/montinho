@@ -11,6 +11,7 @@ export function closeTopLayer() {
   const q = s => document.querySelector(s);
   const vis = b => b && !b.hidden && getComputedStyle(b).opacity !== '0';
   const gal = q('.gallery .gal-x'); if (gal) { gal.click(); return true; }
+  const qz = q('.quiz .quiz-x'); if (qz) { qz.click(); return true; }
   const det = q('.details .btn.block'); if (det) { det.click(); return true; }
   const cov = q('.cover-ov .cv-done'); if (cov) { if (vis(cov)) cov.click(); return true; }
   const op = q('.opening'); if (op) { const done = q('.opening .op-done'); if (vis(done)) done.click(); return true; }
