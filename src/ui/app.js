@@ -41,7 +41,7 @@ export async function mountApp(root, deps) {
   const ctx = {
     rng, now, byId,
     back() { // true = tratado aqui; false = pode minimizar o app
-      const hasLayer = !!document.querySelector('.gallery, .quiz, .details, .cover-ov, .opening');
+      const hasLayer = !!document.querySelector('.themepop, .gallery, .quiz, .details, .cover-ov, .opening');
       const a = backAction({ layer: hasLayer, viewAlbum: !!viewAlbum, tab });
       if (a === 'layer') { closeTopLayer(); return true; }
       if (a === 'album') { viewAlbum = null; render(); window.scrollTo(0, 0); return true; }

@@ -10,6 +10,7 @@ export function backAction({ layer, viewAlbum, tab }) {
 export function closeTopLayer() {
   const q = s => document.querySelector(s);
   const vis = b => b && !b.hidden && getComputedStyle(b).opacity !== '0';
+  const tp = q('.themepop'); if (tp) { tp.remove(); return true; }
   const gal = q('.gallery .gal-x'); if (gal) { gal.click(); return true; }
   const qz = q('.quiz .quiz-x'); if (qz) { qz.click(); return true; }
   const det = q('.details .btn.block'); if (det) { det.click(); return true; }

@@ -1,9 +1,12 @@
 // Quiz das suas cartas: o caminho do esforço. Paga em moedas, cheio até 20 acertos no dia.
 import { localDay } from './clock.js';
 import CIDADES from '../data/quiz-cidades.js';
+import CONSOLES from '../data/quiz-consoles.js';
+import CARROS from '../data/quiz-carros.js';
+import ESPACO from '../data/quiz-espaco.js';
 
 // perguntas escritas à mão, por carta: [pergunta, certa, errada, errada, errada]
-export const BANK = { ...CIDADES };
+export const BANK = { ...CIDADES, ...CONSOLES, ...CARROS, ...ESPACO };
 
 export const QUIZ = { reward: 25, fullPerDay: 20, after: 1 };
 

@@ -591,3 +591,37 @@ body[data-theme=claro] .tile-meter{background:rgba(20,26,54,.1)}
 .quizcard span{font-size:12px;color:rgba(255,255,255,.7)}
 .quizcard .quizcard-ico{font:700 32px/1 "Barlow Condensed",sans-serif;color:#2a1a00}
 .quizcard .quizcard-go{padding:10px 14px;border-radius:12px;background:#ffd34d;color:#2a1a00;font:700 16px/1 "Barlow Condensed",sans-serif;letter-spacing:.04em}
+
+/* temas: seletor */
+.themepop{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);animation:fadein .15s}
+.themepop-b{width:100%;max-width:520px;padding:18px 16px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:#141a33;border:1px solid rgba(255,255,255,.1);color:#fff;display:flex;flex-direction:column;gap:14px}
+.themepop-b>b{font:700 24px/1 "Barlow Condensed",sans-serif}
+.themepop-g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.themeopt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 2px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#fff;font:600 12px/1.2 Inter,sans-serif;cursor:pointer}
+.themeopt i{width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.themeopt.on{border-color:#fff;background:rgba(255,255,255,.12)}
+.themepop-x{height:46px}
+@keyframes fadein{from{opacity:0}}
+
+/* temas escuros com outra cor: cada um só troca as variáveis */
+body[data-theme=verde]{--t-bg:#06140f;--t-g1:#145a43;--t-g2:#0f3d4a;--panel:#0f2620;--line:#1f5a47;--mut:#9cc7b8;--t-a:#3ee6a0;--t-a2:#1fb57a;--t-on:#04261a;--t-h1:#1f7a5c;--t-h2:#0f3d33;--t-rgb:62,230,160}
+body[data-theme=ferrari]{--t-bg:#140506;--t-g1:#7a0d14;--t-g2:#3d1a05;--panel:#2a0c0f;--line:#6b1a20;--mut:#e0a9a4;--t-a:#ffd200;--t-a2:#ff2800;--t-on:#2a0500;--t-h1:#d0101c;--t-h2:#5c0a10;--t-rgb:255,40,0}
+body[data-theme=oceano]{--t-bg:#04111c;--t-g1:#0d4a6b;--t-g2:#0a2f5c;--panel:#0b2233;--line:#1a4a66;--mut:#9cc3d6;--t-a:#3ed2ff;--t-a2:#1f8fd6;--t-on:#02202e;--t-h1:#136a94;--t-h2:#0a2f47;--t-rgb:62,210,255}
+body[data-theme=ouro]{--t-bg:#0b0b0b;--t-g1:#2e2614;--t-g2:#1a1a1a;--panel:#171615;--line:#3a3222;--mut:#bfb39a;--t-a:#f2cc6b;--t-a2:#c8962e;--t-on:#211700;--t-h1:#4a3a18;--t-h2:#1c1812;--t-rgb:232,184,74}
+body[data-theme=neon]{--t-bg:#0d0418;--t-g1:#4a0f6e;--t-g2:#0f2a5c;--panel:#1e0c33;--line:#4a1f6e;--mut:#c9a9e0;--t-a:#ff3ec8;--t-a2:#9a3eff;--t-on:#2a0022;--t-h1:#7a1fa8;--t-h2:#2a0f4a;--t-rgb:255,62,200}
+body.tema{background:var(--t-bg);background-image:radial-gradient(120% 60% at 50% -10%,var(--t-g1) 0%,transparent 60%),radial-gradient(80% 50% at 100% 100%,var(--t-g2) 0%,transparent 60%);background-attachment:fixed;--len:var(--t-a)}
+body.tema .wordmark,body.tema .hero-count{background:linear-gradient(180deg,#fff 30%,var(--t-a));-webkit-background-clip:text;background-clip:text}
+body.tema .hud{background:linear-gradient(180deg,var(--t-bg),color-mix(in srgb,var(--t-bg) 75%,transparent) 70%,transparent)}
+body.tema .hero,body.tema .hero.has{background:radial-gradient(120% 90% at 30% 30%,var(--t-h1) 0%,var(--t-h2) 55%,var(--t-bg) 100%)}
+body.tema .hero-rays{background:repeating-conic-gradient(rgba(var(--t-rgb),.12) 0 8deg,transparent 8deg 22deg)}
+body.tema .btn.primary{background:linear-gradient(180deg,var(--t-a),var(--t-a2));color:var(--t-on);box-shadow:0 6px 18px rgba(var(--t-rgb),.35),inset 0 -3px 0 rgba(0,0,0,.18)}
+body.tema .tabs{background:var(--t-bg)}
+body.tema .openbtn{background:radial-gradient(circle at 50% 35%,var(--t-h1),var(--t-h2));box-shadow:0 0 0 4px var(--t-bg),0 0 0 6px rgba(var(--t-rgb),.6),0 10px 30px rgba(0,0,0,.5)}
+body.tema .progress i{background:linear-gradient(90deg,var(--t-a),var(--t-a2))}
+body.tema .hero-cta{animation:ctapulse-t 1.8s ease-in-out infinite}
+@keyframes ctapulse-t{50%{box-shadow:0 0 0 6px rgba(var(--t-rgb),.18),0 8px 24px rgba(var(--t-rgb),.45)}}
+body.tema .quizcard{background:linear-gradient(120deg,var(--t-h1),var(--t-h2));border-color:rgba(var(--t-rgb),.5);box-shadow:0 0 26px rgba(var(--t-rgb),.2)}
+body.tema .quizcard-ico,body.tema .quizcard .quizcard-go{background:var(--t-a);color:var(--t-on)}
+body.tema .quizcard small{color:var(--t-a)}
+body.tema .themepop-b{background:var(--panel)}
+body.tema .quiz{background:radial-gradient(120% 80% at 50% 0%,var(--t-h2),var(--t-bg) 70%)}
