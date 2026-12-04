@@ -12,5 +12,6 @@
 
 ## Em aberto
 - Tempo para completar cada álbum (início = álbum liberado, fim = última carta), com comparação entre álbuns.
-- Verso da carta: tocar para virar na tela cheia; atrás, data em que tirou, pack de onde veio e quantas repetidas tem. Cartas antigas ficam sem data.
+- Verso da carta: tocar para virar na tela cheia; atrás, data em que tirou, pack de onde veio e quantas repetidas tem. Cartas antigas ficam sem data. Cidades não precisa de início retroativo.
+- Verso especial da holo: selo temático por álbum (Cidades = carimbo de passaporte; Consoles = selo de edição de colecionador; Carros = placa/chassi; Espaço = emblema de missão; Armas = marca de forja; Animais = pegada/anilha; Dinossauros = etiqueta de museu) + número de série da holo tirada.
 - Depois do álbum 7: definir o que acontece (novos temas de álbum, temporadas).
