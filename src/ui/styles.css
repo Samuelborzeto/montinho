@@ -603,3 +603,4 @@ body.lab[data-theme=claro] .tabs{background:#fff}
 .quizcard .quizcard-ico{font:700 32px/1 "Barlow Condensed",sans-serif;color:#06261b}
 body.lab .hero-cta{animation:ctapulse-lab 1.8s ease-in-out infinite}
 @keyframes ctapulse-lab{50%{box-shadow:0 0 0 6px rgba(62,230,160,.18),0 8px 24px rgba(62,230,160,.45)}}
+.claimall{margin:0 0 14px;height:50px;font-size:19px}

@@ -9,7 +9,7 @@ function shuffle(arr, rng) { const a = arr.slice(); for (let i = a.length - 1; i
 const KINDS = [
   { id: 'foto', ask: () => 'Que carta é esta?', field: 'name', photo: true },
   { id: 'lugar', ask: c => `De onde é ${c.name}?`, field: 'place' },
-  { id: 'frase', ask: c => `Qual frase é de ${c.name}?`, field: 'desc' },
+  { id: 'frase', ask: c => `Qual descrição combina com ${c.name}?`, field: 'desc' },
 ];
 
 export function makeQuestion(state, albums, rng = Math.random) {
