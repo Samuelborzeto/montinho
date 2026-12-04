@@ -1,4 +1,5 @@
 // Tela do quiz: pergunta, 4 opções, prêmio na hora.
+import { sfxQuiz } from './sfx.js';
 import { makeQuestion, answer, quizToday, QUIZ } from '../core/quiz.js';
 import { ALBUMS } from '../core/albums.js';
 import { showGallery } from './gallery.js';
@@ -41,6 +42,7 @@ export function showQuiz(ctx) {
         btns.forEach((x, k) => { x.disabled = true; if (k === q.right) x.classList.add('right'); });
         if (!r.correct) b.classList.add('wrong');
         if (navigator.vibrate) navigator.vibrate(r.correct ? 20 : [40, 40, 40]);
+        sfxQuiz(r.correct);
         status();
         const res = el('div', 'quiz-r' + (r.correct ? ' ok' : ''));
         res.appendChild(el('b', null, r.correct ? `Acertou! +${r.prize} moeda${r.prize > 1 ? 's' : ''}` : `Era: ${q.options[q.right]}`));

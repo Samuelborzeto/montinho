@@ -1,3 +1,4 @@
+import { sfxTear, sfxReveal } from './sfx.js';
 import { packArt3d } from './packart.js';
 import { renderCard } from './card.js';
 import { packGlow } from '../core/packs.js';
@@ -23,6 +24,9 @@ export function showOpening({ type, title, run, restore, onDone, getState }) {
   done.addEventListener('click', () => { ov.remove(); onDone(); });
   const skipBtn = ov.querySelector('.op-skip');
   let drawn = null, skipped = false, draw = null;
+  // mira: cartas que você marcou para acompanhar
+  const watched = c => (getState?.()?.watch || []).includes(c.id);
+  const miraTag = () => { const t = document.createElement('span'); t.className = 'miratag'; t.textContent = '◎ Na mira'; return t; };
 
   // pular: mostra todas as cartas de uma vez, já abertas
   const showSummary = () => {
@@ -34,11 +38,13 @@ export function showOpening({ type, title, run, restore, onDone, getState }) {
     hint.textContent = `${cs.length} cartas`;
     order.forEach(i => {
       const el = renderCard(cs[i], { mini: true, badge: rs[i] });
+      if (watched(cs[i])) el.appendChild(miraTag());
       el.setAttribute('aria-label', cs[i].name); el.tabIndex = 0;
       el.addEventListener('click', () => showDetails(cs[i], getState?.()));
       table.appendChild(el);
     });
     done.hidden = false;
+    sfxReveal(Math.max(...cs.map(rank)));
   };
   skipBtn.addEventListener('click', showSummary);
 
@@ -56,6 +62,7 @@ export function showOpening({ type, title, run, restore, onDone, getState }) {
       const spin = document.createElement('div'); spin.className = 'spin' + (fresh ? ' fly' : '');
       spin.style.animationDelay = (fresh ? i * 100 : 0) + 'ms';
       const el = renderCard(c, { faceDown: fresh, badge: results[i] });
+      if (watched(c)) el.appendChild(miraTag());
       el.setAttribute('aria-label', c.name);
       el.addEventListener('click', () => { if (el.classList.contains('open')) showDetails(c, getState?.()); });
       if (c.rarity === 'holo') { // holográfica: inclina em 3D com reflexo
@@ -77,6 +84,7 @@ export function showOpening({ type, title, run, restore, onDone, getState }) {
       const rk = rank(cards[i]);
       const go = () => {
         el.classList.remove('charge'); el.classList.add('open');
+        sfxReveal(rk);
         opened++;
         if (opened === cards.length) { done.hidden = false; skipBtn.remove(); }
       };
@@ -129,6 +137,7 @@ export function showOpening({ type, title, run, restore, onDone, getState }) {
     if (torn || skipped) return; torn = true; direct.remove();
     pack.style.setProperty('--t', '1');
     pack.classList.add('torn');
+    sfxTear();
     drawn = run();
     const { cards, results } = drawn;
     const rise = pack.querySelector('.rise');

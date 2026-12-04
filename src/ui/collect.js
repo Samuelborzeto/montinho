@@ -10,6 +10,7 @@ import { showQuiz } from './quiz.js';
 import { quizToday, QUIZ } from '../core/quiz.js';
 import { ICON } from './icons.js';
 import { infoButton } from './packinfo.js';
+import { renderMiraCard } from './mira.js';
 import { themeButton } from './theme.js';
 
 const H = 3600e3;
@@ -103,6 +104,8 @@ export function renderCollect(ctx) {
   qc.append(el('span', 'quizcard-ico', '?'), qi, el('span', 'quizcard-go', 'Jogar'));
   qc.addEventListener('click', () => showQuiz(ctx));
   wrap.appendChild(qc);
+  const mira = renderMiraCard(ctx);
+  if (mira) wrap.appendChild(mira);
 
   // atalhos: álbum atual, objetivos, carregador
   const album = activeAlbum(state);

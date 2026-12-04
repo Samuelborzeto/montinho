@@ -1,6 +1,6 @@
 process.env.TZ = 'America/Sao_Paulo';
 import { describe, it, expect } from 'vitest';
-import { newState, openFromStash, openAnsiedade, finishOpening } from '../src/core/state.js';
+import { newState, openFromStash, openAnsiedade, finishOpening, toggleWatch } from '../src/core/state.js';
 import { loadAlbum } from '../src/core/album.js';
 import { createRng } from '../src/core/rng.js';
 import data from '../src/data/cidades.json';
@@ -72,5 +72,28 @@ describe('presente de boas-vindas', () => {
   it('só ganha uma vez', () => {
     const s = grantWelcome(grantWelcome(newState(T)));
     expect(s.pending).toEqual(CONFIG.welcomePacks);
+  });
+});
+
+describe('seca e mira', () => {
+  it('conta packs desde a última lendária e a última holo, e zera quando sai', () => {
+    let s = { ...newState(T), stash: ['azul', 'azul', 'dourado'] };
+    s = openFromStash(s, 0, album, () => 0.01).state;
+    s = openFromStash(s, 0, album, () => 0.01).state;
+    expect(s.stats.dryLegend).toBe(2); expect(s.stats.dryHolo).toBe(2);
+    s = openFromStash(s, 0, album, () => 0.5).state; // dourado: lendária garantida
+    expect(s.stats.dryLegend).toBe(0); expect(s.stats.dryHolo).toBe(3);
+  });
+  it('modo matar ansiedade não mexe na seca', () => {
+    const s = openAnsiedade({ ...newState(T) }, 'azul', album, () => 0.01, T).state;
+    expect(s.stats.dryLegend || 0).toBe(0);
+  });
+  it('mira: marca e desmarca cartas, no máximo 6', () => {
+    let s = newState(T);
+    s = toggleWatch(s, 'cid-001'); s = toggleWatch(s, 'cid-002');
+    expect(s.watch).toEqual(['cid-001', 'cid-002']);
+    s = toggleWatch(s, 'cid-001'); expect(s.watch).toEqual(['cid-002']);
+    for (let i = 3; i < 12; i++) s = toggleWatch(s, 'cid-00' + i);
+    expect(s.watch).toHaveLength(6);
   });
 });

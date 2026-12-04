@@ -15,3 +15,10 @@ export function parseBackup(text) {
   if (!ok) throw new Error(ERR);
   return s;
 }
+
+// backup automático: a cada 7 dias; se falhou, tenta de novo depois de 1 dia
+export function needsAutoBackup(state, now) {
+  const a = state.autoBackup;
+  if (!a) return true;
+  return now - a.at >= (a.ok ? 7 : 1) * 86400000;
+}

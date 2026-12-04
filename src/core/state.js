@@ -59,7 +59,10 @@ function bumpStats(state, type, cards, modo) {
   const packs = { ...st.packs, [type]: (st.packs[type] || 0) + 1 };
   const cs = { ...st.cards };
   cards.forEach(c => { cs[c.rarity] = (cs[c.rarity] || 0) + 1; });
-  return { ...st, packs, cards: cs };
+  // seca: packs seguidos sem lendária / sem holo
+  const dryLegend = cards.some(c => c.rarity === 'lendaria') ? 0 : (st.dryLegend || 0) + 1;
+  const dryHolo = cards.some(c => c.rarity === 'holo') ? 0 : (st.dryHolo || 0) + 1;
+  return { ...st, packs, cards: cs, dryLegend, dryHolo };
 }
 
 export function finishOpening(state) {
@@ -69,4 +72,13 @@ export function finishOpening(state) {
 export function grantWelcome(state) {
   if (state.welcome) return state;
   return { ...state, pending: state.pending.concat(CONFIG.welcomePacks), welcome: true };
+}
+
+// mira: cartas que você quer acompanhar (não muda a chance de sair)
+export const WATCH_MAX = 6;
+export function toggleWatch(state, id) {
+  const w = state.watch || [];
+  if (w.includes(id)) return { ...state, watch: w.filter(x => x !== id) };
+  if (w.length >= WATCH_MAX) return state;
+  return { ...state, watch: [...w, id] };
 }

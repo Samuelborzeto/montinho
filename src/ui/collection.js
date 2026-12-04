@@ -47,6 +47,12 @@ function renderStats(state) {
     const c = el('div'); c.append(el('b', null, String(n)), el('span', null, l)); top.appendChild(c);
   });
   box.appendChild(top);
+  // seca: packs seguidos sem lendária e sem holo
+  const dry = el('div', 'statnums dry');
+  [[st.dryLegend || 0, 'packs sem lendária'], [st.dryHolo || 0, 'packs sem holográfica']].forEach(([n, l]) => {
+    const c = el('div'); c.append(el('b', null, String(n)), el('span', null, l)); dry.appendChild(c);
+  });
+  box.append(el('h3', null, 'Seca atual'), dry);
   const packs = el('div', 'statlist');
   Object.keys(PACK_STYLE).forEach(t => {
     const r = el('div', 'statrow');

@@ -7,8 +7,10 @@ import { hasCover } from '../core/covers.js';
 import { renderBook } from './book.js';
 import { showGallery } from './gallery.js';
 import { renderMap, hasMap } from './mapview.js';
+import { showMissing } from './mira.js';
 
 let mode = 'livro';
+let onlyMissing = false;
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
@@ -49,8 +51,16 @@ export function renderAlbum(ctx, album) {
   full.addEventListener('click', () => showGallery(owned, owned[0]?.id));
   vbar.append(seg, full);
   wrap.appendChild(vbar);
+  const missing = album.cards.length - owned.length;
+  if (mode !== 'mapa' && missing) {
+    const f = el('button', 'filterchip' + (onlyMissing ? ' on' : ''), `Só as que faltam (${missing})`);
+    f.setAttribute('aria-pressed', String(onlyMissing));
+    f.addEventListener('click', () => { onlyMissing = !onlyMissing; ctx.set(ctx.state); });
+    wrap.appendChild(f);
+  }
+  const filtering = onlyMissing && missing > 0;
 
-  if (mode === 'livro') { wrap.appendChild(renderBook(ctx, album)); return wrap; }
+  if (mode === 'livro' && !filtering) { wrap.appendChild(renderBook(ctx, album)); return wrap; }
   if (mode === 'mapa') { wrap.appendChild(renderMap(ctx, album)); return wrap; }
 
   // uma faixa por raridade, da mais rara para a mais comum
@@ -59,13 +69,20 @@ export function renderAlbum(ctx, album) {
     const all = album.cards.filter(c => c.rarity === r);
     if (!all.length) return;
     const has = all.filter(c => state.owned[c.id]).length;
+    if (filtering && has === all.length) return;
     const head = el('div', 'rarhead'); head.dataset.r = r;
     head.append(el('i'), el('b', null, RLABEL[r]), el('span', null, `${has}/${all.length}`));
     wrap.appendChild(head);
     const grid = el('div', 'grid');
     all.forEach(c => {
       const own = state.owned[c.id];
+      if (filtering && own) return;
       const node = renderCard(c, own ? { mini: true } : { silhouette: true });
+      if (!own) {
+        node.tabIndex = 0; node.setAttribute('role', 'button'); node.setAttribute('aria-label', `Carta ${c.num}, falta`);
+        if ((state.watch || []).includes(c.id)) node.classList.add('watched');
+        node.addEventListener('click', () => showMissing(ctx, c, album));
+      }
       if (own) { node.tabIndex = 0; node.setAttribute('role', 'button'); node.setAttribute('aria-label', c.name); node.addEventListener('click', () => showDetails(c, ctx.state)); }
       grid.appendChild(node);
     });

@@ -18,15 +18,15 @@ describe('rollPack', () => {
     const r = createRng(2);
     for (let i = 0; i < 2000; i++) expect(rollPack('arcoiris', album, r).some(c => c.rarity === 'holo')).toBe(true);
   });
-  it('prisma: 8 cartas, a última pelo menos rara, holo em cerca de 6% dos packs', () => {
+  it('prisma: 8 cartas, a última pelo menos lendária, holo em cerca de 7% dos packs', () => {
     const r = createRng(7); let holo = 0; const N = 20000;
     for (let i = 0; i < N; i++) {
       const p = rollPack('prisma', album, r);
       expect(p).toHaveLength(8);
-      expect(rank(p[7])).toBeGreaterThanOrEqual(1);
+      expect(rank(p[7])).toBeGreaterThanOrEqual(3);
       if (p.some(c => c.rarity === 'holo')) holo++;
     }
-    expect(holo / N).toBeGreaterThan(0.05); expect(holo / N).toBeLessThan(0.07);
+    expect(holo / N).toBeGreaterThan(0.06); expect(holo / N).toBeLessThan(0.08);
   });
   it('quantidade de cartas por tipo', () => {
     const r = createRng(3);
@@ -74,10 +74,19 @@ describe('packOdds (balão de informação)', () => {
     expect(o.slot.comum).toBe(70);
     expect(o.holo).toBeCloseTo(100 * (1 - Math.pow(0.9985, 3)), 5);
   });
-  it('prisma: 7 normais + 1 garantida, holo ≈ 6%', () => {
+  it('prisma: 7 normais + 1 garantida, holo ≈ 7%', () => {
     const o = packOdds('prisma', album, {});
-    expect(o.normal).toBe(7); expect(o.last.rara).toBe(80);
-    expect(o.holo).toBeGreaterThan(5.5); expect(o.holo).toBeLessThan(6.5);
+    expect(o.normal).toBe(7); expect(o.last.lendaria).toBe(97);
+    expect(o.holo).toBeGreaterThan(6.5); expect(o.holo).toBeLessThan(7.5);
+  });
+  it('prisma é o melhor pack em tudo: cada raridade acima de comum, nas normais e na garantida', () => {
+    const pr = packOdds('prisma', album, {}), az = packOdds('azul', album, {});
+    for (const r of ['rara', 'epica', 'lendaria', 'holo']) expect(pr.slot[r]).toBeGreaterThanOrEqual(az.slot[r]);
+    for (const t of ['prata', 'roxo', 'dourado']) {
+      const g = packOdds(t, album, {}).last;
+      expect(pr.last.lendaria + pr.last.holo).toBeGreaterThanOrEqual((g.lendaria || 0) + (g.holo || 0));
+      expect(pr.last.holo).toBeGreaterThanOrEqual(g.holo || 0);
+    }
   });
   it('carta nova: 100% se não tem nada, 0% se tem tudo, e no meio quando faltam algumas', () => {
     expect(packOdds('azul', album, {}).nova).toBeCloseTo(100, 5);

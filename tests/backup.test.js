@@ -16,3 +16,17 @@ describe('backup', () => {
     expect(() => parseBackup(JSON.stringify({ app: 'montinho', v: 1, at: T, state: s }))).toThrow(ERR);
   });
 });
+
+import { needsAutoBackup } from '../src/core/backup.js';
+describe('backup automático', () => {
+  const D = 86400000, t = 1_800_000_000_000;
+  it('faz na primeira vez e depois a cada 7 dias', () => {
+    expect(needsAutoBackup({}, t)).toBe(true);
+    expect(needsAutoBackup({ autoBackup: { at: t, ok: true } }, t + 6 * D)).toBe(false);
+    expect(needsAutoBackup({ autoBackup: { at: t, ok: true } }, t + 7 * D)).toBe(true);
+  });
+  it('se falhou, tenta de novo no dia seguinte', () => {
+    expect(needsAutoBackup({ autoBackup: { at: t, ok: false } }, t + D / 2)).toBe(false);
+    expect(needsAutoBackup({ autoBackup: { at: t, ok: false } }, t + D)).toBe(true);
+  });
+});

@@ -1,3 +1,4 @@
+import { soundOn, setSound, sfxReveal } from './sfx.js';
 const KEY = 'montinho:theme';
 
 // temas: escuro e claro são os originais; os outros são escuros com outra cor de destaque
@@ -40,7 +41,7 @@ export function showThemePicker(onChange) {
   const cur = getTheme();
   const ov = document.createElement('div'); ov.className = 'themepop'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Temas');
   const box = document.createElement('div'); box.className = 'themepop-b';
-  const h = document.createElement('b'); h.textContent = 'Tema'; box.appendChild(h);
+  const h = document.createElement('b'); h.textContent = 'Tema e som'; box.appendChild(h);
   const grid = document.createElement('div'); grid.className = 'themepop-g';
   for (const t of THEMES) {
     const o = document.createElement('button'); o.className = 'themeopt' + (t.id === cur ? ' on' : '');
@@ -50,6 +51,11 @@ export function showThemePicker(onChange) {
     grid.appendChild(o);
   }
   box.appendChild(grid);
+  // som na abertura
+  const snd = document.createElement('button'); snd.className = 'soundrow';
+  const paintS = () => { const on = soundOn(); snd.setAttribute('aria-pressed', String(on)); snd.innerHTML = `<span>Som na abertura</span><i class="sw${on ? ' on' : ''}"></i>`; };
+  snd.addEventListener('click', () => { setSound(!soundOn()); paintS(); if (soundOn()) sfxReveal(2); });
+  paintS(); box.appendChild(snd);
   const x = document.createElement('button'); x.className = 'btn themepop-x'; x.textContent = 'Fechar';
   x.addEventListener('click', () => ov.remove()); box.appendChild(x);
   ov.appendChild(box);

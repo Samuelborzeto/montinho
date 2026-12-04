@@ -1,6 +1,7 @@
 // Álbum de papel: páginas de 9 figurinhas que viram com o dedo.
 import { renderCard } from './card.js';
 import { showGallery } from './gallery.js';
+import { showMissing } from './mira.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const PER = 9;
@@ -18,7 +19,12 @@ function pageEl(ctx, album, p) {
       st.appendChild(renderCard(c, { mini: true }));
       st.addEventListener('click', () => showGallery(owned, c.id, ctx));
       slot.appendChild(st);
-    } else slot.classList.add('empty');
+    } else {
+      slot.classList.add('empty');
+      if ((ctx.state.watch || []).includes(c.id)) slot.classList.add('watched');
+      slot.setAttribute('role', 'button'); slot.tabIndex = 0;
+      slot.addEventListener('click', () => showMissing(ctx, c, album));
+    }
     page.appendChild(slot);
   });
   page.appendChild(el('span', 'bfoot', `${album.name} · ${p + 1}`));

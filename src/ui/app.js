@@ -15,6 +15,7 @@ import { renderCollection } from './collection.js';
 import { coversToReveal, markCoverSeen } from '../core/covers.js';
 import { showCover } from './cover.js';
 import { backAction, closeTopLayer } from './back.js';
+import { autoBackup } from './backup.js';
 
 export async function mountApp(root, deps) {
   const { storage, rng, now } = deps;
@@ -73,7 +74,7 @@ export async function mountApp(root, deps) {
         type: sel.type,
         title: activeAlbum(state).name.toUpperCase(),
         run: () => { const r = runFn(state); holoFilled = !!r.holoFilled; commit(r.state); return { cards: r.cards, results: r.results }; },
-        onDone: () => { overlay = false; ctx.set(finishOpening(state)); if (holoFilled) ctx.toast('Carregador cheio: ganhou um pack arco-íris!'); },
+        onDone: () => { overlay = false; ctx.set(finishOpening(state)); if (holoFilled) ctx.toast('Carregador cheio: ganhou um pack prisma!'); },
         getState: () => state,
       });
     },
@@ -133,6 +134,7 @@ export async function mountApp(root, deps) {
   }
   tick();
   deps.onState?.(state, now());
+  autoBackup(state, now()).then(r => { if (r) { commit({ ...state, autoBackup: r }); render(); } }).catch(() => {});
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tick(); });
   setInterval(() => { if (document.visibilityState === 'visible' && tab === 'coletar') tick(); }, 30000);
   return ctx;

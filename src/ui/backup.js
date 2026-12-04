@@ -1,4 +1,4 @@
-import { exportBackup, parseBackup } from '../core/backup.js';
+import { exportBackup, parseBackup, needsAutoBackup } from '../core/backup.js';
 import { localDay } from '../core/clock.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -45,10 +45,26 @@ export function renderBackup(ctx) {
     let s;
     try { s = parseBackup(await f.text()); } catch (e) { ctx.toast(e.message); return; }
     const n = Object.keys(s.owned).length;
-    confirmBox(`Substituir a coleção atual pela do backup (${n}/80 cartas)?`, () => { ctx.set(s); ctx.toast('Coleção restaurada'); });
+    confirmBox(`Substituir a coleção atual pela do backup (${n} cartas)?`, () => { ctx.set(s); ctx.toast('Coleção restaurada'); });
   });
   lab.appendChild(inp);
   row.append(save, lab);
   sec.appendChild(row);
+  const a = ctx.state.autoBackup;
+  if (a) sec.appendChild(el('p', 'mut autobk', a.ok
+    ? `Backup automático: ${new Date(a.at).toLocaleDateString('pt-BR')}, na pasta Documentos/Montinho do celular. Repete toda semana.`
+    : 'O backup automático não conseguiu salvar no celular. Tenta de novo amanhã; use o Salvar backup enquanto isso.'));
   return sec;
+}
+
+// backup automático semanal na pasta Documentos/Montinho (só no celular)
+export async function autoBackup(state, now) {
+  if (!needsAutoBackup(state, now)) return null;
+  const { Capacitor } = await import('@capacitor/core');
+  if (!Capacitor.isNativePlatform()) return null;
+  try {
+    const { Filesystem, Directory, Encoding } = await import('@capacitor/filesystem');
+    await Filesystem.writeFile({ path: 'Montinho/montinho-backup-automatico.json', data: exportBackup(state, now), directory: Directory.Documents, encoding: Encoding.UTF8, recursive: true });
+    return { at: now, ok: true };
+  } catch { return { at: now, ok: false }; }
 }
