@@ -68,10 +68,10 @@ export function renderGoals(ctx) {
   hp.appendChild(hh);
   const meter = el('div', 'holo-meter'); const f = el('i'); f.style.width = Math.min(100, holo / HOLO_GOAL * 100) + '%'; meter.appendChild(f);
   const pct = el('b', null, `${Math.floor(holo / HOLO_GOAL * 100)}%`); meter.appendChild(pct);
-  const prize = el('span', 'minipack holo-prize'); prize.innerHTML = packSvg('arcoiris', '');
+  const prize = el('span', 'minipack holo-prize'); prize.innerHTML = packSvg('prisma', '');
   const mrow = el('div', 'holo-row'); mrow.append(meter, prize);
   hp.appendChild(mrow);
-  hp.appendChild(el('p', 'mut holo-txt', 'Cada carta que você tira enche a barra, e carta melhor enche mais. Encheu, ganha um pack arco-íris com holográfica garantida. Se a holográfica vier antes, a barra recomeça.'));
+  hp.appendChild(el('p', 'mut holo-txt', 'Cada carta que você tira enche a barra, e carta melhor enche mais. Encheu, ganha um pack prisma: 8 cartas e mais chance de holográfica que qualquer outro pack. Se a holográfica vier antes, a barra recomeça.'));
   wrap.appendChild(hp);
 
   // do dia

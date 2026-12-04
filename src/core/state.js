@@ -37,7 +37,7 @@ export function openFromStash(state, index, album, rng, now = Date.now()) {
   next = bumpDaily(next, now, {
     opened: 1, cards: cards.length, rare: cards.filter(isRareOrBetter).length, epic: cards.filter(isEpicOrBetter).length,
     legend: cards.filter(isLegendOrBetter).length, fresh: results.filter(r => r === 'nova').length,
-    big: ['roxo', 'dourado', 'arcoiris'].includes(type) ? 1 : 0,
+    big: ['roxo', 'dourado', 'prisma', 'arcoiris'].includes(type) ? 1 : 0,
   });
   const h = applyHolo(next, cards);
   return { state: h.state, cards, results, holoFilled: h.filled };

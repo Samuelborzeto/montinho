@@ -8,7 +8,7 @@ const byId = Object.fromEntries(Object.entries(rar).map(([id, rarity]) => [id, {
 describe('loja do montinho', () => {
   it('valores e preços combinados', () => {
     expect(COIN_VALUE).toEqual({ comum: 1, rara: 3, epica: 8, lendaria: 20, holo: 50 });
-    expect(SHOP_PRICES).toEqual({ azul: 40, prata: 100, roxo: 250, dourado: 600, arcoiris: 1200 });
+    expect(SHOP_PRICES).toEqual({ azul: 40, prata: 100, roxo: 250, dourado: 600, prisma: 1200 });
   });
   it('queimar repetidas de uma raridade vira moeda e tira do montinho', () => {
     const s = { ...newState(T), pile: { a: { dup: 4, modo: 0 }, b: { dup: 1, modo: 0 }, c: { dup: 2, modo: 0 } } };

@@ -19,10 +19,10 @@ describe('carregador da holográfica', () => {
   it('modo matar ansiedade não enche a barra', () => {
     expect(openAnsiedade(newState(T), 'azul', album, low, T).state.holo).toBe(0);
   });
-  it('encheu: ganha pack arco-íris e a barra recomeça com a sobra', () => {
+  it('encheu: ganha pack prisma (sem garantia) e a barra recomeça com a sobra', () => {
     const s = { ...newState(T), stash: ['azul'], holo: HOLO_GOAL - 1 };
     const r = openFromStash(s, 0, album, low, T);
-    expect(r.state.stash).toEqual(['arcoiris']);
+    expect(r.state.stash).toEqual(['prisma']);
     expect(r.state.holo).toBe(3 * cardPoints.comum - 1);
     expect(r.holoFilled).toBe(true);
   });

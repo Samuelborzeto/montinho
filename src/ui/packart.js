@@ -3,13 +3,14 @@ export const PACK_STYLE = {
   prata: { body: '#7d879e', accent: '#d5dbe6', label: 'Prata' },
   roxo: { body: '#4b1fa8', accent: '#9a6bff', label: 'Roxo' },
   dourado: { body: '#9a6c07', accent: '#ffd35a', label: 'Dourado' },
+  prisma: { body: 'url(#prs)', accent: '#2a1f5c', label: 'Prisma' },
   arcoiris: { body: 'url(#rbw)', accent: '#ffffff', label: 'Arco-íris' },
 };
 
 export function packSvg(type, title = 'CIDADES') {
   const s = PACK_STYLE[type];
   return `<svg viewBox="0 0 240 320" aria-hidden="true" preserveAspectRatio="none">
-<defs><linearGradient id="rbw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4f9a"/><stop offset=".3" stop-color="#ffc53d"/><stop offset=".55" stop-color="#3ee6c4"/><stop offset=".8" stop-color="#5b7bff"/><stop offset="1" stop-color="#c45bff"/></linearGradient></defs>
+<defs><linearGradient id="rbw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4f9a"/><stop offset=".3" stop-color="#ffc53d"/><stop offset=".55" stop-color="#3ee6c4"/><stop offset=".8" stop-color="#5b7bff"/><stop offset="1" stop-color="#c45bff"/></linearGradient><linearGradient id="prs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9f3ff"/><stop offset=".35" stop-color="#bfe9ff"/><stop offset=".6" stop-color="#f3c9ff"/><stop offset="1" stop-color="#c9fff0"/></linearGradient></defs>
 <rect width="240" height="320" rx="16" fill="${s.body}"/>
 <path d="M0 0h240v30l-12 8-12-8-12 8-12-8-12 8-12-8-12 8-12-8-12 8-12-8-12 8-12-8-12 8-12-8-12 8-12-8-12 8-12-8-12 8-12-8-12 8z" fill="rgba(0,0,0,.25)"/>
 <path d="M0 320h240v-24l-12-8-12 8-12-8-12 8-12-8-12 8-12-8-12 8-12-8-12 8-12-8-12 8-12-8-12 8-12-8-12 8-12-8-12 8-12-8-12 8-12-8z" fill="rgba(0,0,0,.25)"/>
@@ -30,7 +31,7 @@ export function packArt3d(type, title = 'CIDADES', n = 3) {
   const ridges = (y0, y1) => Array.from({ length: 40 }, (_, i) => `<line x1="${3 + i * 6}" y1="${y0}" x2="${3 + i * 6}" y2="${y1}"/>`).join('');
   return `<svg class="packbody" viewBox="0 0 240 320" aria-hidden="true" preserveAspectRatio="none">
 <defs>
-<linearGradient id="rbw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4f9a"/><stop offset=".3" stop-color="#ffc53d"/><stop offset=".55" stop-color="#3ee6c4"/><stop offset=".8" stop-color="#5b7bff"/><stop offset="1" stop-color="#c45bff"/></linearGradient>
+<linearGradient id="rbw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4f9a"/><stop offset=".3" stop-color="#ffc53d"/><stop offset=".55" stop-color="#3ee6c4"/><stop offset=".8" stop-color="#5b7bff"/><stop offset="1" stop-color="#c45bff"/></linearGradient><linearGradient id="prs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9f3ff"/><stop offset=".35" stop-color="#bfe9ff"/><stop offset=".6" stop-color="#f3c9ff"/><stop offset="1" stop-color="#c9fff0"/></linearGradient>
 <linearGradient id="${id}pillow" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".18" stop-color="#000" stop-opacity=".05"/><stop offset=".5" stop-color="#fff" stop-opacity=".1"/><stop offset=".82" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>
 <linearGradient id="${id}vert" y1="0" y2="1" x1="0" x2="0"><stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset=".15" stop-color="#000" stop-opacity="0"/><stop offset=".85" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
 <radialGradient id="${id}hi" cx=".3" cy=".25" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>

@@ -1,7 +1,7 @@
 import { bumpDaily } from './objectives.js';
 // Montinho vira moeda: repetidas queimadas pagam packs na loja.
 export const COIN_VALUE = { comum: 1, rara: 3, epica: 8, lendaria: 20, holo: 50 };
-export const SHOP_PRICES = { azul: 40, prata: 100, roxo: 250, dourado: 600, arcoiris: 1200 };
+export const SHOP_PRICES = { azul: 40, prata: 100, roxo: 250, dourado: 600, prisma: 1200 };
 
 const picks = (state, byId, rarity) => Object.entries(state.pile || {})
   .filter(([id, p]) => p.dup > 0 && byId[id] && (!rarity || byId[id].rarity === rarity));

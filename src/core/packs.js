@@ -19,7 +19,7 @@ export function rollPack(type, album, rng) {
   const used = new Set();
   const cards = [];
   for (let i = 0; i < spec.cards; i++) {
-    const odds = i === spec.cards - 1 && spec.guaranteed ? spec.guaranteed : CONFIG.slotOdds;
+    const odds = i === spec.cards - 1 && spec.guaranteed ? spec.guaranteed : (spec.slotOdds || CONFIG.slotOdds);
     const c = pickCard(byR, weightedPick(odds, rng), used, rng);
     used.add(c.id);
     cards.push(c);

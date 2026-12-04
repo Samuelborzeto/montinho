@@ -97,7 +97,7 @@ export function applyHolo(state, cards) {
   if (cards.some(c => c.rarity === 'holo')) holo = 0;
   else {
     holo += cards.reduce((n, c) => n + cardPoints[c.rarity], 0);
-    if (holo >= HOLO_GOAL) { holo -= HOLO_GOAL; stash.push('arcoiris'); filled = true; }
+    if (holo >= HOLO_GOAL) { holo -= HOLO_GOAL; stash.push('prisma'); filled = true; }
   }
   return { state: { ...state, holo, stash }, filled };
 }

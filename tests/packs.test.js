@@ -18,6 +18,16 @@ describe('rollPack', () => {
     const r = createRng(2);
     for (let i = 0; i < 2000; i++) expect(rollPack('arcoiris', album, r).some(c => c.rarity === 'holo')).toBe(true);
   });
+  it('prisma: 8 cartas, a última pelo menos rara, holo em cerca de 6% dos packs', () => {
+    const r = createRng(7); let holo = 0; const N = 20000;
+    for (let i = 0; i < N; i++) {
+      const p = rollPack('prisma', album, r);
+      expect(p).toHaveLength(8);
+      expect(rank(p[7])).toBeGreaterThanOrEqual(1);
+      if (p.some(c => c.rarity === 'holo')) holo++;
+    }
+    expect(holo / N).toBeGreaterThan(0.05); expect(holo / N).toBeLessThan(0.07);
+  });
   it('quantidade de cartas por tipo', () => {
     const r = createRng(3);
     expect(rollPack('azul', album, r)).toHaveLength(3);
