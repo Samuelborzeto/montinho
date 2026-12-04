@@ -1,4 +1,5 @@
 import { mountApp } from './ui/app.js';
+document.body.classList.add('lab'); // Montinho Lab: tema verde para não confundir com o oficial
 import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { createStorage, capacitorBackend } from './core/storage.js';

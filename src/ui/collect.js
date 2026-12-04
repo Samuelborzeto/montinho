@@ -48,7 +48,7 @@ export function renderCollect(ctx) {
 
   // barra de status do jogo: moedas, sequência, tema
   const top = el('div', 'topbar hud');
-  top.appendChild(el('span', 'wordmark', 'MONTINHO'));
+  top.appendChild(el('span', 'wordmark', 'MONTINHO LAB'));
   const coins = el('button', 'hudchip coins'); coins.append(el('i', 'coin'), el('b', null, (state.coins || 0).toLocaleString('pt-BR')));
   coins.setAttribute('aria-label', `${state.coins || 0} moedas, abrir loja`); coins.addEventListener('click', () => ctx.goTab('montinho'));
   const fire = el('span', 'hudchip fire' + (state.streak.day && !streakPaused(state.streak, now()) ? '' : ' off'));
@@ -93,6 +93,15 @@ export function renderCollect(ctx) {
   hero.appendChild(timer);
   wrap.appendChild(hero);
 
+  // quiz em destaque (lab)
+  const qt = quizToday(state, now());
+  const qc = el('button', 'quizcard');
+  const qi = el('div');
+  qi.append(el('small', null, 'Novo no Lab'), el('b', null, 'Quiz das suas cartas'), el('span', null, qt.correct < QUIZ.fullPerDay ? `${qt.correct}/${QUIZ.fullPerDay} acertos hoje · ${QUIZ.reward} moedas cada` : `${qt.correct} acertos hoje · agora vale ${QUIZ.after} moeda`));
+  qc.append(el('span', 'quizcard-ico', '?'), qi, el('span', 'quizcard-go', 'Jogar'));
+  qc.addEventListener('click', () => showQuiz(ctx));
+  wrap.appendChild(qc);
+
   // atalhos: álbum atual, objetivos, carregador
   const album = activeAlbum(state);
   const has = album.cards.filter(c => state.owned[c.id]).length;
@@ -117,11 +126,7 @@ export function renderCollect(ctx) {
   const meter = el('div', 'tile-meter'); const mf = el('i'); mf.style.width = Math.min(100, holo / HOLO_GOAL * 100) + '%'; meter.appendChild(mf);
   t2.append(el('b', null, `${Math.floor(holo / HOLO_GOAL * 100)}%`), el('span', null, 'carregador holo'), meter);
   t2.addEventListener('click', () => ctx.goTab('objetivos'));
-  const qt = quizToday(state, now());
-  const t3 = el('button', 'tile quiztile');
-  t3.append(el('b', null, 'Quiz das suas cartas'), el('span', null, qt.correct < QUIZ.fullPerDay ? `${qt.correct}/${QUIZ.fullPerDay} hoje · ${QUIZ.reward} moedas por acerto` : `${qt.correct} acertos hoje · agora vale ${QUIZ.after} moeda`), el('em', null, 'LAB'));
-  t3.addEventListener('click', () => showQuiz(ctx));
-  tiles.append(t1, t2, t3);
+  tiles.append(t1, t2);
   wrap.appendChild(tiles);
 
   // seus packs

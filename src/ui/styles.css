@@ -578,3 +578,28 @@ body[data-theme=claro] .tile-meter{background:rgba(20,26,54,.1)}
 .quiz-r.ok{background:rgba(62,230,160,.12);border-color:rgba(62,230,160,.45)}
 .quiz-r b{font:700 22px/1 "Barlow Condensed",sans-serif}
 .quiz-r .row{display:flex;gap:10px}.quiz-r .row .btn{flex:1}
+/* Montinho Lab: tema verde */
+.quizcard{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;width:100%;padding:16px;margin-bottom:12px;border-radius:20px;border:1px solid rgba(62,230,160,.55);background:linear-gradient(120deg,#0f4a3a,#0d2f3f);color:#fff;text-align:left;cursor:pointer;font:inherit;box-shadow:0 0 26px rgba(62,230,160,.2)}
+.quizcard-ico{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#3ee6a0;color:#06261b;font:700 32px/1 "Barlow Condensed",sans-serif}
+.quizcard div{display:flex;flex-direction:column;gap:3px}
+.quizcard small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#7ff5c4}
+.quizcard b{font:700 22px/1 "Barlow Condensed",sans-serif}
+.quizcard span{font-size:12px;color:rgba(255,255,255,.7)}
+.quizcard .quizcard-go{padding:10px 14px;border-radius:12px;background:#3ee6a0;color:#06261b;font:700 16px/1 "Barlow Condensed",sans-serif;letter-spacing:.04em}
+body.lab{background:#06140f;background-image:radial-gradient(120% 60% at 50% -10%,#145a43 0%,transparent 60%),radial-gradient(80% 50% at 100% 100%,#0f3d4a 0%,transparent 60%);--panel:#0f2620;--line:#1f5a47;--mut:#9cc7b8;--len:#3ee6a0}
+body.lab .wordmark{background:linear-gradient(180deg,#fff 30%,#3ee6a0);-webkit-background-clip:text;background-clip:text}
+body.lab .hud{background:linear-gradient(180deg,rgba(6,20,15,.96),rgba(6,20,15,.75) 70%,transparent)}
+body.lab .hero,body.lab .hero.has{background:radial-gradient(120% 90% at 30% 30%,#1f7a5c 0%,#0f3d33 55%,#06140f 100%)}
+body.lab .hero-rays{background:repeating-conic-gradient(rgba(126,245,196,.1) 0 8deg,transparent 8deg 22deg)}
+body.lab .hero-count{background:linear-gradient(180deg,#fff 40%,#3ee6a0);-webkit-background-clip:text;background-clip:text}
+body.lab .btn.primary{background:linear-gradient(180deg,#5ff2b4,#1fb57a);color:#04261a;box-shadow:0 6px 18px rgba(62,230,160,.35),inset 0 -3px 0 rgba(0,0,0,.18)}
+body.lab .tabs{background:#06140f}
+body.lab .openbtn{background:radial-gradient(circle at 50% 35%,#1f7a5c,#0b2e24);box-shadow:0 0 0 4px #06140f,0 0 0 6px rgba(62,230,160,.6),0 10px 30px rgba(0,0,0,.5)}
+body.lab .progress i{background:linear-gradient(90deg,#3ee6a0,#3ec5e6)}
+body.lab[data-theme=claro]{background:linear-gradient(180deg,#eefaf4 0%,#dcf2e8 100%) fixed;--line:rgba(20,80,60,.15)}
+body.lab[data-theme=claro] .hud{background:linear-gradient(180deg,rgba(238,250,244,.97),rgba(238,250,244,.8) 70%,transparent)}
+body.lab[data-theme=claro] .wordmark{background:linear-gradient(180deg,#0f5a43 20%,#1fb57a);-webkit-background-clip:text;background-clip:text}
+body.lab[data-theme=claro] .tabs{background:#fff}
+.quizcard .quizcard-ico{font:700 32px/1 "Barlow Condensed",sans-serif;color:#06261b}
+body.lab .hero-cta{animation:ctapulse-lab 1.8s ease-in-out infinite}
+@keyframes ctapulse-lab{50%{box-shadow:0 0 0 6px rgba(62,230,160,.18),0 8px 24px rgba(62,230,160,.45)}}
