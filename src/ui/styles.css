@@ -499,3 +499,4 @@ body[data-theme=claro] .worldmap .land{fill:#f4f1e6;stroke:#9fb3c8}
 .pin text{fill:#0c1020;font-family:"Barlow Condensed";font-weight:700;text-anchor:middle;pointer-events:none}
 .maplegend{font-size:12px;margin:0}
 .mapsheet h3{margin:0 0 10px;font:700 18px/1 "Barlow Condensed",sans-serif}
+.shopbtn.armed{background:#ff5a3c;color:#fff;border-color:#ff5a3c}

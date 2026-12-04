@@ -45,7 +45,7 @@ function renderShop(ctx) {
   const coins = ctx.state.coins || 0;
   const box = el('section', 'panel shop');
   box.appendChild(el('h2', null, 'Loja de packs'));
-  box.appendChild(el('p', 'mut', `Packs de ${ctx.album.name}. Vão direto para Seus packs.`));
+  box.appendChild(el('p', 'mut', `Packs de ${ctx.album.name}. Toque 2 vezes para comprar; vão direto para Seus packs.`));
   const g = el('div', 'shopgrid');
   Object.keys(SHOP_PRICES).forEach(t => {
     const price = SHOP_PRICES[t];
@@ -55,7 +55,12 @@ function renderShop(ctx) {
     b.prepend(el('i', 'coin'));
     b.disabled = coins < price;
     b.setAttribute('aria-label', `Comprar pack ${PACK_STYLE[t].label} por ${price} moedas`);
-    b.addEventListener('click', () => { ctx.set(buy(ctx.state, t)); ctx.toast(`Pack ${PACK_STYLE[t].label} comprado`); });
+    const key = 'buy:' + t;
+    if (armed === key) { b.textContent = 'Confirmar'; b.classList.add('armed'); }
+    b.addEventListener('click', () => {
+      if (armed !== key) { armed = key; ctx.set(ctx.state); return; } // 1º toque pede confirmação
+      armed = null; ctx.set(buy(ctx.state, t)); ctx.toast(`Pack ${PACK_STYLE[t].label} comprado`);
+    });
     const falta = coins >= price ? '' : `faltam ${fmt(price - coins)}`;
     item.append(art, el('b', null, PACK_STYLE[t].label), b, el('small', 'mut', falta));
     g.appendChild(item);
