@@ -9,6 +9,7 @@ import { renderCover } from './cover.js';
 import { showQuiz } from './quiz.js';
 import { quizToday, QUIZ } from '../core/quiz.js';
 import { ICON } from './icons.js';
+import { infoButton } from './packinfo.js';
 import { themeButton } from './theme.js';
 
 const H = 3600e3;
@@ -39,7 +40,8 @@ function picker(ctx, from, type, count, label) {
   b.setAttribute('aria-label', `Selecionar pack ${PACK_STYLE[type].label}`);
   b.append(miniPack(type, count), el('span', 'lab', label));
   b.addEventListener('click', () => ctx.select({ from, type }));
-  return b;
+  const w = el('div', 'packpick-w'); w.append(b, infoButton(type, ctx.album, ctx.state.owned));
+  return w;
 }
 
 export function renderCollect(ctx) {

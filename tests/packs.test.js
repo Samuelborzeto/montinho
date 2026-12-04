@@ -65,3 +65,26 @@ describe('packGlow', () => {
   it('lendária brilha ouro', () => { expect(packGlow([card('lendaria')])).toBe('ouro'); });
   it('holográfica também brilha ouro', () => { expect(packGlow([card('holo')])).toBe('ouro'); });
 });
+
+import { packOdds } from '../src/core/packs.js';
+describe('packOdds (balão de informação)', () => {
+  it('azul: 3 cartas normais, sem garantida, holo ≈ 0,45%', () => {
+    const o = packOdds('azul', album, {});
+    expect(o.cards).toBe(3); expect(o.normal).toBe(3); expect(o.last).toBeNull();
+    expect(o.slot.comum).toBe(70);
+    expect(o.holo).toBeCloseTo(100 * (1 - Math.pow(0.9985, 3)), 5);
+  });
+  it('prisma: 7 normais + 1 garantida, holo ≈ 6%', () => {
+    const o = packOdds('prisma', album, {});
+    expect(o.normal).toBe(7); expect(o.last.rara).toBe(80);
+    expect(o.holo).toBeGreaterThan(5.5); expect(o.holo).toBeLessThan(6.5);
+  });
+  it('carta nova: 100% se não tem nada, 0% se tem tudo, e no meio quando faltam algumas', () => {
+    expect(packOdds('azul', album, {}).nova).toBeCloseTo(100, 5);
+    const all = Object.fromEntries(album.cards.map(c => [c.id, 1]));
+    expect(packOdds('azul', album, all).nova).toBe(0);
+    const faltam4 = { ...all }; album.cards.filter(c => c.rarity === 'comum').slice(0, 4).forEach(c => delete faltam4[c.id]);
+    const n = packOdds('azul', album, faltam4).nova;
+    expect(n).toBeGreaterThan(17); expect(n).toBeLessThan(19);
+  });
+});

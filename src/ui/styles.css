@@ -625,3 +625,23 @@ body.tema .quizcard-ico,body.tema .quizcard .quizcard-go{background:var(--t-a);c
 body.tema .quizcard small{color:var(--t-a)}
 body.tema .themepop-b{background:var(--panel)}
 body.tema .quiz{background:radial-gradient(120% 80% at 50% 0%,var(--t-h2),var(--t-bg) 70%)}
+
+/* balão de probabilidades do pack */
+.packpick-w{position:relative;flex:none;scroll-snap-align:start}
+.shopart{position:relative}
+.packinfo{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:#0d1230;color:#fff;font:700 13px/1 Georgia,serif;font-style:italic;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;padding:0}
+body[data-theme=claro] .packinfo{background:#fff;color:#1a1f3a;border-color:rgba(20,26,54,.3)}
+.pinfo-h{display:flex;align-items:center;gap:12px}
+.pinfo-art{width:40px;height:54px;flex:none}.pinfo-art svg{width:100%;height:100%}
+.pinfo-h b{display:block;font:700 24px/1 "Barlow Condensed",sans-serif}.pinfo-h small{color:rgba(255,255,255,.6)}
+.pinfo-t{display:flex;flex-direction:column;gap:6px}
+.pinfo-t>small{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.pinfo-r{display:grid;grid-template-columns:92px 1fr 56px;align-items:center;gap:8px;font-size:14px}
+.pinfo-r i{height:8px;border-radius:4px;background:#8b93b8}
+.pinfo-r b{text-align:right;font-variant-numeric:tabular-nums}
+.pinfo-r.r-rara i{background:#3e9bff}.pinfo-r.r-epica i{background:#a55bff}.pinfo-r.r-lendaria i{background:#ffc53d}
+.pinfo-r.r-holo i{background:linear-gradient(90deg,#ff4f9a,#ffc53d,#3ee6c4,#5b7bff)}
+.pinfo-s{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pinfo-s div{padding:10px;border-radius:12px;background:rgba(255,255,255,.06);display:flex;flex-direction:column;gap:2px}
+.pinfo-s b{font:700 24px/1 "Barlow Condensed",sans-serif}.pinfo-s span{font-size:12px;color:rgba(255,255,255,.65)}
+.packpick-w .packinfo{right:auto;left:4px;top:4px;width:22px;height:22px}

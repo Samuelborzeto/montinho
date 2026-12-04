@@ -33,3 +33,19 @@ export function packGlow(cards) {
   if (best === rank('epica')) return 'roxo';
   return null;
 }
+
+// Probabilidades de um pack, para o balão de informação.
+// holo e nova em %: chance de vir pelo menos 1 holográfica / 1 carta que você ainda não tem (aproximação por carta).
+export function packOdds(type, album, owned = {}) {
+  const spec = CONFIG.packs[type];
+  const slot = spec.slotOdds || CONFIG.slotOdds;
+  const last = spec.guaranteed || null;
+  const normal = last ? spec.cards - 1 : spec.cards;
+  const byR = cardsByRarity(album);
+  const pct = odds => { const t = Object.values(odds).reduce((a, b) => a + b, 0); return r => (odds[r] || 0) / t; };
+  const newIn = odds => { const p = pct(odds); return RARITIES.reduce((s, r) => { const all = byR[r].length; return all ? s + p(r) * byR[r].filter(c => !owned[c.id]).length / all : s; }, 0); };
+  const none = (f, odds) => 1 - f(odds);
+  const holoP = o => pct(o)('holo');
+  const all = (f) => Math.pow(none(f, slot), normal) * (last ? none(f, last) : 1);
+  return { cards: spec.cards, normal, slot, last, holo: 100 * (1 - all(holoP)), nova: 100 * (1 - all(newIn)) };
+}

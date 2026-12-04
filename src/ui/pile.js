@@ -3,6 +3,7 @@ import { showDetails } from './details.js';
 import { PACK_STYLE, packSvg } from './packart.js';
 import { COIN_VALUE, SHOP_PRICES, burnValue, burn, buy } from '../core/shop.js';
 import { RARITIES } from '../core/config.js';
+import { infoButton } from './packinfo.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const RLABEL = { comum: 'Comuns', rara: 'Raras', epica: 'Épicas', lendaria: 'Lendárias', holo: 'Holográficas' };
@@ -51,6 +52,7 @@ function renderShop(ctx) {
     const price = SHOP_PRICES[t];
     const item = el('div', 'shopitem' + (coins >= price ? '' : ' short'));
     const art = el('div', 'shopart'); art.innerHTML = packSvg(t, ctx.album.name.toUpperCase());
+    art.appendChild(infoButton(t, ctx.album, ctx.state.owned));
     const b = el('button', 'btn shopbtn', `${fmt(price)}`);
     b.prepend(el('i', 'coin'));
     b.disabled = coins < price;
