@@ -16,7 +16,7 @@ export function packSvg(type, title = 'CIDADES') {
 <path d="M0 320h240v-24l-12-8-12 8-12-8-12 8-12-8-12 8-12-8-12 8-12-8-12 8-12-8-12 8-12-8-12 8-12-8-12 8-12-8-12 8-12-8-12 8-12-8z" fill="rgba(0,0,0,.25)"/>
 <circle cx="120" cy="158" r="66" fill="none" stroke="${s.accent}" stroke-width="4"/>
 <path d="M120 106l13 37h39l-31 23 12 38-33-23-33 23 12-38-31-23h39z" fill="${s.accent}"/>
-<text x="120" y="262" text-anchor="middle" fill="${s.accent}" font-family="Barlow Condensed" font-weight="700" font-size="26" letter-spacing="2">${title}</text>
+<text x="120" y="262" text-anchor="middle" fill="${s.accent}" font-family="Nunito" font-weight="900" font-size="26" letter-spacing="2">${title}</text>
 </svg>`;
 }
 
@@ -53,9 +53,9 @@ export function packArt3d(type, title = 'CIDADES', n = 3) {
 <circle cx="120" cy="150" r="64" fill="#000" fill-opacity=".18" stroke="${s.accent}" stroke-width="5"/>
 <circle cx="120" cy="150" r="54" fill="none" stroke="${s.accent}" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="3 5"/>
 <path d="M120 100l13 37h39l-31 23 12 38-33-23-33 23 12-38-31-23h39z" fill="${s.accent}"/>
-<text x="120" y="250" text-anchor="middle" fill="${s.accent}" font-family="Barlow Condensed" font-weight="700" font-size="28" letter-spacing="2">${title}</text>
+<text x="120" y="250" text-anchor="middle" fill="${s.accent}" font-family="Nunito" font-weight="900" font-size="28" letter-spacing="2">${title}</text>
 </g>
-<text x="120" y="272" text-anchor="middle" fill="${s.accent}" fill-opacity=".75" font-family="Barlow Condensed" font-weight="600" font-size="12" letter-spacing="3">${n} CARTAS · ${s.label.toUpperCase()}</text>
+<text x="120" y="272" text-anchor="middle" fill="${s.accent}" fill-opacity=".75" font-family="Nunito" font-weight="800" font-size="12" letter-spacing="3">${n} CARTAS · ${s.label.toUpperCase()}</text>
 </g>
 </svg>`;
 }

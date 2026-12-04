@@ -105,7 +105,7 @@ export function coverSvg(album) {
 <rect width="${W}" height="${H}" fill="url(#skyg-${album.id})"/>
 ${sc.art()}
 <rect x="0" y="286" width="${W}" height="64" fill="#000" opacity=".45"/>
-<text x="125" y="322" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="${title.length > 9 ? 27 : 34}" letter-spacing="${title.length > 9 ? 2 : 4}" fill="url(#gold)">${title}</text>
-<text x="125" y="340" text-anchor="middle" font-family="Barlow Condensed" font-weight="600" font-size="10" letter-spacing="5" fill="#fff1b8" opacity=".8">CAPA · ${album.cards.length} CARTAS</text>
+<text x="125" y="322" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="${title.length > 9 ? 27 : 34}" letter-spacing="${title.length > 9 ? 2 : 4}" fill="url(#gold)">${title}</text>
+<text x="125" y="340" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="10" letter-spacing="5" fill="#fff1b8" opacity=".8">CAPA · ${album.cards.length} CARTAS</text>
 </svg>`;
 }

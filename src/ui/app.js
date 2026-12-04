@@ -115,11 +115,12 @@ export async function mountApp(root, deps) {
     const ob = document.createElement('button'); ob.className = 'openbtn';
     if (sel) {
       ob.classList.add('ready'); if (sel.from === 'modo') ob.classList.add('modo');
-      ob.innerHTML = `<span class="mp">${packSvg(sel.type, '')}</span><b>ABRIR</b>`;
+      const qty = sel.from === 'stash' ? state.stash.filter(t => t === sel.type).length : 0;
+      ob.innerHTML = `<span class="mp">${packSvg(sel.type, '')}</span>${qty > 1 ? `<i class="qty">x${qty}</i>` : ''}<b>Abrir</b>`;
       ob.setAttribute('aria-label', 'Abrir o pack selecionado');
       ob.addEventListener('click', () => ctx.openSelected());
     } else {
-      ob.disabled = true; ob.innerHTML = '<b>SEM PACK</b>';
+      ob.disabled = true; ob.innerHTML = '<span class="mp empty"></span><b>Sem pack</b>';
     }
     nav.append(tabButton('coletar', 'Coletar'), tabButton('objetivos', 'Objetivos'), ob, tabButton('colecao', 'Coleção'), tabButton('montinho', 'Montinho'));
     root.append(screen, nav);
