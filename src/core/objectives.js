@@ -47,7 +47,7 @@ const ALBUM_ACH = [
   { key: 'album10', title: 'Junte 10 cartas', goal: () => 10, reward: 'roxo' },
   { key: 'album20', title: 'Junte 20 cartas', goal: () => 20, reward: 'roxo' },
   { key: 'metade', title: 'Complete metade do álbum', goal: a => Math.ceil(a.cards.length / 2), reward: 'dourado' },
-  { key: 'completo', title: 'Complete o álbum', goal: a => a.cards.length, reward: 'arcoiris' },
+  { key: 'completo', title: 'Complete o álbum', goal: a => a.cards.length, reward: 500 },
 ];
 const GLOBAL_ACH = [
   { id: 'lendaria1', title: 'Tire a primeira lendária', goal: 1, reward: 'dourado', count: (s, a) => a.cards.filter(c => c.rarity === 'lendaria' && s.owned[c.id]).length },
