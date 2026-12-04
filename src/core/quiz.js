@@ -4,9 +4,12 @@ import CIDADES from '../data/quiz-cidades.js';
 import CONSOLES from '../data/quiz-consoles.js';
 import CARROS from '../data/quiz-carros.js';
 import ESPACO from '../data/quiz-espaco.js';
+import ARMAS from '../data/quiz-armas.js';
+import ANIMAIS from '../data/quiz-animais.js';
+import DINOS from '../data/quiz-dinossauros.js';
 
 // perguntas escritas à mão, por carta: [pergunta, certa, errada, errada, errada]
-export const BANK = { ...CIDADES, ...CONSOLES, ...CARROS, ...ESPACO };
+export const BANK = { ...CIDADES, ...CONSOLES, ...CARROS, ...ESPACO, ...ARMAS, ...ANIMAIS, ...DINOS };
 
 export const QUIZ = { reward: 25, fullPerDay: 20, after: 1 };
 

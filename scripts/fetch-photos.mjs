@@ -28,6 +28,18 @@ async function resolveFile(wiki) {
   if (!page.pageimage) throw new Error('sem imagem: ' + wiki);
   return page.pageimage;
 }
+// ilustração de reconstituição no Commons (para bichos extintos)
+async function searchArt(q) {
+  const bad = /skull|skeleton|fossil|bone|tooth|teeth|jaw|cast|museum|mount|specimen|holotype|map|diagram|size|scale|comparison|\.svg|\.pdf|\.tif|\.gif|\.webm|footprint|track/i;
+  for (const extra of ['BW', 'NT', 'restoration', 'reconstruction', '']) {
+    const j = await get(`https://commons.wikimedia.org/w/api.php?action=query&format=json&list=search&srnamespace=6&srlimit=30&srsearch=${encodeURIComponent((q + ' ' + extra).trim())}`);
+    await sleep(GAP);
+    const first = q.split(' ')[0].toLowerCase();
+    const hit = (j.query?.search || []).map(x => x.title.replace(/^File:/, '')).find(t => t.toLowerCase().includes(first) && !bad.test(t) && /\.(jpe?g|png)$/i.test(t));
+    if (hit) return hit;
+  }
+  return null;
+}
 async function info(file) {
   const j = await get(`https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=600&iiextmetadatafilter=Artist&titles=${encodeURIComponent('File:' + file)}`);
   const ii = Object.values(j.query.pages)[0].imageinfo?.[0];
@@ -42,6 +54,7 @@ for (const c of data.cards) {
   const out = 'public/' + c.img;
   if (existsSync(out) && c.credit) continue;
   try {
+    if (!c.file && c.search) c.file = await searchArt(c.search);
     if (!c.file) { c.file = await resolveFile(c.wiki); await sleep(GAP); }
     const { url, artist } = await info(c.file); await sleep(GAP);
     const buf = await get(url, 'buf'); await sleep(GAP);

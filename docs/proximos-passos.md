@@ -5,4 +5,4 @@
 - Próximos álbuns, um por vez e guardados bloqueados: Animais → Dinossauros (Carros, Espaço e Armas prontos).
 - Tamanho de cada álbum sem número fixo: definido pelo potencial do tema. Raridades na mesma proporção do tamanho.
 - Steam Deck: trocar a foto (enquadramento fraco).
-- Quiz na oficial: 139 perguntas escritas para Cidades (banco em src/data/quiz-cidades.js) + perguntas automáticas (foto, lugar, descrição). Bancos prontos: Cidades 139, Consoles 75, Carros 88, Espaço 89. Falta: Armas (e os próximos álbuns), escrito antes de cada álbum liberar.
+- Quiz na oficial: 139 perguntas escritas para Cidades (banco em src/data/quiz-cidades.js) + perguntas automáticas (foto, lugar, descrição). Bancos prontos: Cidades 139, Consoles 75, Carros 88, Espaço 89. Armas, Animais e Dinossauros também prontos.

@@ -3,6 +3,8 @@ import consoles from '../data/consoles.json';
 import carros from '../data/carros.json';
 import espaco from '../data/espaco.json';
 import armas from '../data/armas.json';
+import animais from '../data/animais.json';
+import dinossauros from '../data/dinossauros.json';
 import { loadAlbum } from './album.js';
 
 const META = {
@@ -11,9 +13,11 @@ const META = {
   carros: { tag: 'Evento 2' },
   espaco: { tag: 'Evento 3' },
   armas: { tag: 'Evento 4' },
+  animais: { tag: 'Evento 5' },
+  dinossauros: { tag: 'Evento 6', fit: 'contain' },
 };
 
-export const ALBUMS = [cidades, consoles, carros, espaco, armas].map(j => {
+export const ALBUMS = [cidades, consoles, carros, espaco, armas, animais, dinossauros].map(j => {
   const a = loadAlbum(j);
   const meta = META[a.id] || {};
   return { ...a, ...meta, cards: a.cards.map(c => ({ ...c, total: a.cards.length, album: a.id, fit: meta.fit })) };

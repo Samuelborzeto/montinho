@@ -60,7 +60,7 @@ import { BANK } from '../src/core/quiz.js';
 describe('banco de perguntas', () => {
   it('cada entrada tem pergunta, certa e 3 erradas distintas, e a carta existe', () => {
     const ids = new Set(ALBUMS.flatMap(a => a.cards.map(c => c.id)));
-    for (const pre of ['cid', 'con', 'car', 'esp']) expect(Object.keys(BANK).filter(k => k.startsWith(pre)).length).toBeGreaterThan(60);
+    for (const pre of ['cid', 'con', 'car', 'esp', 'arm', 'ani', 'din']) expect(Object.keys(BANK).filter(k => k.startsWith(pre)).length).toBeGreaterThan(60);
     for (const [id, qs] of Object.entries(BANK)) {
       expect(ids.has(id)).toBe(true);
       for (const q of qs) { expect(q).toHaveLength(5); expect(new Set(q.slice(1)).size).toBe(4); }
