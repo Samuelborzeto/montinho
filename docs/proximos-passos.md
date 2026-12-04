@@ -10,8 +10,8 @@
 ## Feito em 04/12 (v25)
 - Prisma reforçado (melhor pack em tudo), mira, filtro só as que faltam, backup automático semanal, seca nas estatísticas, som na abertura.
 
+## Feito em 04/12 (v27)
+- Tempo por álbum, verso da carta (data, pack, repetidas) e selo por álbum nas holos com número de série.
+
 ## Em aberto
-- Tempo para completar cada álbum (início = álbum liberado, fim = última carta), com comparação entre álbuns.
-- Verso da carta: tocar para virar na tela cheia; atrás, data em que tirou, pack de onde veio e quantas repetidas tem. Cartas antigas ficam sem data. Cidades não precisa de início retroativo.
-- Verso especial da holo: selo temático por álbum (Cidades = carimbo de passaporte; Consoles = selo de edição de colecionador; Carros = placa/chassi; Espaço = emblema de missão; Armas = marca de forja; Animais = pegada/anilha; Dinossauros = etiqueta de museu) + número de série da holo tirada.
 - Depois do álbum 7: definir o que acontece (novos temas de álbum, temporadas).

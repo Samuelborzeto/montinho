@@ -48,7 +48,7 @@ export function showQuiz(ctx) {
         res.appendChild(el('b', null, r.correct ? `Acertou! +${r.prize} moeda${r.prize > 1 ? 's' : ''}` : `Era: ${q.options[q.right]}`));
         const row = el('div', 'row');
         const see = el('button', 'btn', 'Ver carta');
-        see.addEventListener('click', () => showGallery([q.card], q.card.id));
+        see.addEventListener('click', () => showGallery([q.card], q.card.id, ctx));
         const nx = el('button', 'btn primary', 'Próxima');
         nx.addEventListener('click', ask);
         row.append(see, nx); res.appendChild(row);

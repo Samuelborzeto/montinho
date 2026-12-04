@@ -97,3 +97,25 @@ describe('seca e mira', () => {
     expect(s.watch).toHaveLength(6);
   });
 });
+
+describe('registro de cada carta tirada', () => {
+  it('guarda data e pack da primeira vez; holo ganha número de série', () => {
+    let s = { ...newState(T), stash: ['azul', 'azul'] };
+    const r = openFromStash(s, 0, album, createRng(3), T);
+    r.cards.forEach((c, i) => { if (r.results[i] === 'nova') expect(r.state.got[c.id]).toMatchObject({ at: T, pack: 'azul' }); });
+    const holo = album.cards.find(c => c.rarity === 'holo');
+    s = { ...newState(T), stash: ['arcoiris'] };
+    const h = openFromStash(s, 0, album, createRng(5), T + 1000);
+    const got = h.cards.find(c => c.rarity === 'holo');
+    expect(h.state.got[got.id].serial).toBe(1);
+    expect(h.state.holoSeq).toBe(1);
+    void holo;
+  });
+  it('repetida não muda a data da primeira vez', () => {
+    let s = { ...newState(T), stash: ['azul', 'azul'] };
+    s = openFromStash(s, 0, album, top, T).state;
+    const first = JSON.stringify(s.got);
+    s = openFromStash(s, 0, album, top, T + 5000).state;
+    expect(JSON.stringify(s.got)).toBe(first);
+  });
+});

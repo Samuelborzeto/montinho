@@ -25,15 +25,19 @@ export function openFromStash(state, index, album, rng, now = Date.now()) {
   const type = state.stash[index];
   if (!type) throw new Error('pack inexistente');
   const cards = rollPack(type, album, rng);
-  let owned = state.owned, pile = state.pile;
+  let owned = state.owned, pile = state.pile, got = state.got || {}, holoSeq = state.holoSeq || 0;
   const results = cards.map(c => {
     if (owned[c.id]) { pile = addToPile(pile, c.id, 'dup'); return 'repetida'; }
     owned = { ...owned, [c.id]: 1 };
+    // registro da primeira vez: data, pack e, se for holo, número de série
+    const rec = { at: now, pack: type };
+    if (c.rarity === 'holo') rec.serial = ++holoSeq;
+    got = { ...got, [c.id]: rec };
     return 'nova';
   });
   const stash = state.stash.filter((_, i) => i !== index);
   const opening = { type, cards: cards.map(c => c.id), results, fromModo: false };
-  let next = { ...state, owned, pile, stash, opening, stats: bumpStats(state, type, cards, false) };
+  let next = { ...state, owned, pile, got, holoSeq, stash, opening, stats: bumpStats(state, type, cards, false) };
   next = bumpDaily(next, now, {
     opened: 1, cards: cards.length, rare: cards.filter(isRareOrBetter).length, epic: cards.filter(isEpicOrBetter).length,
     legend: cards.filter(isLegendOrBetter).length, fresh: results.filter(r => r === 'nova').length,

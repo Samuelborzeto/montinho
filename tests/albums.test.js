@@ -84,3 +84,22 @@ describe('estatísticas antigas', () => {
     expect(migrate(s).stats.cards).toEqual({ holo: 9 });
   });
 });
+
+import { stampAlbums, albumDays } from '../src/core/albums.js';
+describe('tempo por álbum', () => {
+  const D = 86400000;
+  it('completar um álbum marca o fim dele e o início do próximo', () => {
+    let s = { ...newState(T), owned: ownAll(cidades) };
+    s = stampAlbums(s, T);
+    expect(s.albumTimes.cidades).toEqual({ end: T });
+    expect(s.albumTimes.consoles).toEqual({ start: T });
+    const s2 = stampAlbums({ ...s, owned: { ...s.owned, ...ownAll(consoles) } }, T + 23 * D);
+    expect(s2.albumTimes.consoles).toEqual({ start: T, end: T + 23 * D });
+    expect(albumDays(s2, consoles)).toBe(23);
+    expect(albumDays(s2, cidades)).toBeNull();
+  });
+  it('não mexe se nada mudou', () => {
+    const s = newState(T);
+    expect(stampAlbums(s, T)).toBe(s);
+  });
+});

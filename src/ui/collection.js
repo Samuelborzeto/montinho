@@ -1,4 +1,5 @@
-import { ALBUMS, isComplete, isUnlocked } from '../core/albums.js';
+import { ALBUMS, isComplete, isUnlocked, albumDays } from '../core/albums.js';
+const dias = n => `${n} ${n === 1 ? 'dia' : 'dias'}`;
 import { RARITIES } from '../core/config.js';
 import { PACK_STYLE, packSvg } from './packart.js';
 import { renderBackup } from './backup.js';
@@ -23,7 +24,11 @@ function albumRow(ctx, album, prev) {
   info.append(el('small', null, album.tag || ''), el('b', null, album.name));
   if (open) {
     const pr = el('div', 'progress'); const bar = el('i'); bar.style.width = (has / album.cards.length * 100) + '%'; pr.appendChild(bar);
-    info.append(pr, el('span', 'albcount', isComplete(state, album) ? `Completo · ${album.cards.length} cartas` : `${has}/${album.cards.length}`));
+    const d = albumDays(state, album), t = state.albumTimes?.[album.id];
+    const since = t?.start && !t.end ? Math.max(0, Math.floor((Date.now() - t.start) / 86400000)) : null;
+    info.append(pr, el('span', 'albcount', isComplete(state, album)
+      ? (d ? `Completo em ${dias(d)}` : `Completo · ${album.cards.length} cartas`)
+      : `${has}/${album.cards.length}` + (since != null ? ` · há ${dias(since)}` : '')));
   } else {
     info.appendChild(el('span', 'albcount', `Complete ${prev.name} para liberar`));
   }
@@ -69,6 +74,13 @@ function renderStats(state) {
     cards.appendChild(row);
   });
   box.append(el('h3', null, 'Cartas por raridade'), cards);
+  // tempo por álbum, do mais demorado para o mais rápido
+  const times = ALBUMS.map(a => [a, albumDays(state, a)]).filter(([, d]) => d).sort((x, y) => y[1] - x[1]);
+  if (times.length) {
+    const tl = el('div', 'statlist');
+    times.forEach(([a, d]) => { const r = el('div', 'statrow'); r.append(el('span', null, a.name), el('b', null, dias(d))); tl.appendChild(r); });
+    box.append(el('h3', null, 'Tempo para completar'), tl);
+  }
   return box;
 }
 

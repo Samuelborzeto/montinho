@@ -10,7 +10,7 @@ import { renderPile } from './pile.js';
 import { packSvg } from './packart.js';
 import { ICON } from './icons.js';
 import { getTheme, applyTheme } from './theme.js';
-import { ALBUMS, activeAlbum, migrate } from '../core/albums.js';
+import { ALBUMS, activeAlbum, migrate, stampAlbums } from '../core/albums.js';
 import { renderCollection } from './collection.js';
 import { coversToReveal, markCoverSeen } from '../core/covers.js';
 import { showCover } from './cover.js';
@@ -21,6 +21,12 @@ export async function mountApp(root, deps) {
   const { storage, rng, now } = deps;
   let state = migrate(await storage.load(now()));
   if (!state.welcome) state = grantWelcome(state);
+  if (!state.logSince) { // datas das cartas começam a contar daqui; holos antigas ganham número na ordem do álbum
+    const got = { ...(state.got || {}) }; let seq = state.holoSeq || 0;
+    ALBUMS.flatMap(a => a.cards).filter(c => c.rarity === 'holo' && state.owned[c.id] && !got[c.id]).forEach(c => { got[c.id] = { serial: ++seq }; });
+    state = { ...state, logSince: now(), got, holoSeq: seq };
+  }
+  state = stampAlbums(state, now());
   storage.save(state);
   let tab = 'coletar';
   let overlay = false;
@@ -38,7 +44,7 @@ export async function mountApp(root, deps) {
     return null;
   };
 
-  const commit = next => { state = next; storage.save(state); deps.onState?.(state, now()); };
+  const commit = next => { state = stampAlbums(next, now()); storage.save(state); deps.onState?.(state, now()); };
   const ctx = {
     rng, now, byId,
     back() { // true = tratado aqui; false = pode minimizar o app

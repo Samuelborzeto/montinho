@@ -48,7 +48,7 @@ export function renderAlbum(ctx, album) {
   });
   const full = el('button', 'btn galbtn', 'Tela cheia');
   full.disabled = !owned.length;
-  full.addEventListener('click', () => showGallery(owned, owned[0]?.id));
+  full.addEventListener('click', () => showGallery(owned, owned[0]?.id, ctx));
   vbar.append(seg, full);
   wrap.appendChild(vbar);
   const missing = album.cards.length - owned.length;

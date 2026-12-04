@@ -49,3 +49,22 @@ export function migrate(state) {
   const st = state.stats || { packs: {}, cards: {}, modo: 0 };
   return { ...out, statsFix: 1, stats: { ...st, cards } };
 }
+
+// tempo por álbum: fim = última carta; início = quando o anterior fechou
+export function stampAlbums(state, now) {
+  const t = state.albumTimes || {};
+  let out = t;
+  ALBUMS.forEach((a, i) => {
+    if (out[a.id]?.end || !isComplete(state, a)) return;
+    out = { ...out, [a.id]: { ...out[a.id], end: now } };
+    const nx = ALBUMS[i + 1];
+    if (nx && !out[nx.id]?.start) out = { ...out, [nx.id]: { ...out[nx.id], start: now } };
+  });
+  return out === t ? state : { ...state, albumTimes: out };
+}
+
+export function albumDays(state, album) {
+  const t = state.albumTimes?.[album.id];
+  if (!t?.start || !t?.end) return null;
+  return Math.max(1, Math.round((t.end - t.start) / 86400000));
+}

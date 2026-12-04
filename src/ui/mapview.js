@@ -42,7 +42,7 @@ export function renderMap(ctx, album) {
     g.cards.forEach(c => {
       const own = ctx.state.owned[c.id];
       const n = renderCard(c, own ? { mini: true } : { silhouette: true });
-      if (own) n.addEventListener('click', () => showGallery(owned, c.id));
+      if (own) n.addEventListener('click', () => showGallery(owned, c.id, ctx));
       grid.appendChild(n);
     });
     sheet.appendChild(grid);
