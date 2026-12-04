@@ -14,4 +14,5 @@
 - Tempo por álbum, verso da carta (data, pack, repetidas) e selo por álbum nas holos com número de série.
 
 ## Em aberto
+- Virar página do álbum seguindo o dedo: a página acompanha o arraste e fica parada no meio se o dedo parar; soltar passa da metade = vira, antes = volta. Animação mais lenta, com sombra na dobra e o verso da página aparecendo.
 - Depois do álbum 7: definir o que acontece (novos temas de álbum, temporadas).
