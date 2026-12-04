@@ -1,4 +1,6 @@
 import { mountApp } from './ui/app.js';
+import { Capacitor } from '@capacitor/core';
+import { App } from '@capacitor/app';
 import { createStorage, capacitorBackend } from './core/storage.js';
 import { createRng } from './core/rng.js';
 import { ALBUMS } from './core/albums.js';
@@ -18,4 +20,7 @@ const withPreviewSeed = backend => {
 capacitorBackend().then(backend => mountApp(document.getElementById('app'), {
   storage: createStorage(withPreviewSeed(backend)), rng: createRng(), now,
   onState: (state, t) => { scheduleNextPackNotice(state, t).catch(() => {}); },
-}));
+})).then(ctx => {
+  // botão voltar do Android: volta um nível; só em Coletar manda o app para o fundo
+  if (Capacitor.isNativePlatform()) App.addListener('backButton', () => { if (!ctx.back()) App.minimizeApp(); });
+});

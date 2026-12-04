@@ -14,6 +14,7 @@ import { ALBUMS, activeAlbum, migrate } from '../core/albums.js';
 import { renderCollection } from './collection.js';
 import { coversToReveal, markCoverSeen } from '../core/covers.js';
 import { showCover } from './cover.js';
+import { backAction, closeTopLayer } from './back.js';
 
 export async function mountApp(root, deps) {
   const { storage, rng, now } = deps;
@@ -39,6 +40,14 @@ export async function mountApp(root, deps) {
   const commit = next => { state = next; storage.save(state); deps.onState?.(state, now()); };
   const ctx = {
     rng, now, byId,
+    back() { // true = tratado aqui; false = pode minimizar o app
+      const hasLayer = !!document.querySelector('.gallery, .details, .cover-ov, .opening');
+      const a = backAction({ layer: hasLayer, viewAlbum: !!viewAlbum, tab });
+      if (a === 'layer') { closeTopLayer(); return true; }
+      if (a === 'album') { viewAlbum = null; render(); window.scrollTo(0, 0); return true; }
+      if (a === 'home') { tab = 'coletar'; render(); window.scrollTo(0, 0); return true; }
+      return false;
+    },
     get album() { return activeAlbum(state); },
     get viewAlbum() { return viewAlbum; },
     openAlbum(a) { viewAlbum = a; render(); window.scrollTo(0, 0); },
