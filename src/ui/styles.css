@@ -500,3 +500,60 @@ body[data-theme=claro] .worldmap .land{fill:#f4f1e6;stroke:#9fb3c8}
 .maplegend{font-size:12px;margin:0}
 .mapsheet h3{margin:0 0 10px;font:700 18px/1 "Barlow Condensed",sans-serif}
 .shopbtn.armed{background:#ff5a3c;color:#fff;border-color:#ff5a3c}
+/* tela inicial: cara de jogo */
+.hud{position:sticky;top:0;z-index:5;margin:-14px -16px 12px;padding:12px 16px 10px;background:linear-gradient(180deg,rgba(8,10,24,.96),rgba(8,10,24,.75) 70%,transparent);backdrop-filter:blur(8px)}
+.hud .row{gap:8px}
+.hudchip{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 8px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;font:700 17px/1 "Barlow Condensed",sans-serif;cursor:pointer}
+.hudchip.coins .coin{width:20px;height:20px}
+.hudchip.fire{background:rgba(255,197,61,.12);border-color:rgba(255,197,61,.35);color:#ffd35a}
+.hudchip.fire svg{width:18px;height:18px}
+.hudchip.fire.off{filter:grayscale(1);opacity:.6}
+body[data-theme=claro] .hud{background:linear-gradient(180deg,rgba(244,245,251,.97),rgba(244,245,251,.8) 70%,transparent)}
+body[data-theme=claro] .hudchip{background:#fff;color:var(--ink);border-color:rgba(20,26,54,.12)}
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:22px 18px 16px;margin-bottom:14px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6px;background:radial-gradient(120% 90% at 30% 30%,#2b1a6b 0%,#141a3f 55%,#0b0e22 100%);border:1px solid rgba(255,255,255,.08);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.hero.has{background:radial-gradient(120% 90% at 30% 30%,#4a2a9e 0%,#1b1f52 55%,#0b0e22 100%)}
+.hero-rays{position:absolute;left:28%;top:46%;width:520px;height:520px;margin:-260px 0 0 -260px;background:repeating-conic-gradient(rgba(255,214,120,.09) 0 8deg,transparent 8deg 22deg);animation:cvspin 40s linear infinite;pointer-events:none}
+.hero:not(.has) .hero-rays{opacity:.35}
+.hero-stack{position:relative;height:190px;perspective:900px}
+.heropack{position:absolute;left:50%;top:50%;width:122px;height:164px;margin:-82px 0 0 -61px;filter:drop-shadow(0 16px 18px rgba(0,0,0,.5));animation:herofloat 3.2s ease-in-out infinite}
+.heropack .pack3d{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.heropack .pack3d>svg{position:absolute;inset:0;width:100%;height:100%}
+.heropack .plastic{position:absolute;inset:0;border-radius:4px;pointer-events:none;background:linear-gradient(105deg,transparent calc(var(--sx,.3)*100% - 22%),rgba(255,255,255,.35) calc(var(--sx,.3)*100%),transparent calc(var(--sx,.3)*100% + 22%));mix-blend-mode:screen}
+.heropack.wait{filter:grayscale(.6) brightness(.7) drop-shadow(0 16px 18px rgba(0,0,0,.5))}
+.hero-ghost{position:absolute;left:50%;top:50%;width:110px;height:148px;margin:-74px 0 0 -55px;transform:translateX(calc(var(--k)*14px)) rotate(calc(var(--k)*8deg));opacity:.55;filter:brightness(.6)}
+.hero-ghost svg{width:100%;height:100%}
+@keyframes herofloat{50%{transform:translateY(-8px)}}
+.hero-info{position:relative;text-align:left;color:#fff}
+.hero-count{font:700 76px/.85 "Barlow Condensed",sans-serif;background:linear-gradient(180deg,#fff 40%,#ffd35a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-lab{margin:4px 0 0;font:600 17px/1.1 "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.8)}
+.hero-cta{grid-column:1/-1;position:relative;height:54px;font-size:20px;letter-spacing:.08em;animation:ctapulse 1.8s ease-in-out infinite}
+@keyframes ctapulse{50%{box-shadow:0 0 0 6px rgba(255,197,61,.18),0 8px 24px rgba(255,170,0,.45)}}
+.hero-timer{grid-column:1/-1;position:relative;margin:4px 0 0;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:rgba(255,255,255,.65)}
+.hero-timer svg{width:15px;height:15px}
+.hero-ring{--p:0;width:132px;height:132px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(closest-side,#141a3f 80%,transparent 81%),conic-gradient(#ffd35a calc(var(--p)*360deg),rgba(255,255,255,.1) 0);color:#fff;text-align:center}
+.hero-ring b{font:700 24px/1 "Barlow Condensed",sans-serif}
+.hero-ring span{font-size:11px;color:rgba(255,255,255,.6);margin-top:4px}
+.albcard{display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:14px;width:100%;padding:12px 14px;margin-bottom:12px;border-radius:18px;border:1px solid var(--line);background:var(--panel);color:inherit;text-align:left;cursor:pointer;font:inherit}
+.albcard-cv .cover{width:62px;border-radius:8px}
+.albcard-cv .cover.locked{gap:2px}
+.albcard-cv .cover.locked .cv-lock{width:18px;height:18px}
+.albcard-cv .cover.locked b{font-size:15px}.albcard-cv .cover.locked span{font-size:9px}
+.albcard-i{display:flex;flex-direction:column;gap:5px;min-width:0}
+.albcard-i small{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.albcard-i b{font:700 24px/1 "Barlow Condensed",sans-serif}
+.albcard-i span{font-size:12px;color:var(--mut)}
+.albcard-go{font-size:28px;color:var(--mut)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--panel);color:inherit;text-align:left;cursor:pointer;font:inherit;min-height:92px}
+.tile svg{width:22px;height:22px;color:var(--mut)}
+.tile b{font:700 20px/1 "Barlow Condensed",sans-serif}
+.tile span{font-size:12px;color:var(--mut)}
+.tile.hot{border-color:rgba(255,197,61,.6);box-shadow:0 0 0 1px rgba(255,197,61,.25),0 0 22px rgba(255,197,61,.18)}
+.tile.hot svg{color:#ffd35a}
+.tile.holo b{font-size:30px;background:var(--rbw);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tile-meter{width:100%;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:auto}
+.tile-meter i{display:block;height:100%;background:linear-gradient(90deg,#ff4f9a,#ffc53d,#3ee6c4,#5b7bff,#c45bff)}
+body[data-theme=claro] .hero{background:radial-gradient(120% 90% at 30% 30%,#6b4bd6 0%,#2c3285 60%,#1b1f52 100%)}
+body[data-theme=claro] .albcard,body[data-theme=claro] .tile{background:#fff;border-color:rgba(20,26,54,.1)}
+body[data-theme=claro] .tile-meter{background:rgba(20,26,54,.1)}
+@media (prefers-reduced-motion:reduce){.heropack,.hero-cta,.hero-rays{animation:none}}

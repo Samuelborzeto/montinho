@@ -51,6 +51,7 @@ export async function mountApp(root, deps) {
     get album() { return activeAlbum(state); },
     get viewAlbum() { return viewAlbum; },
     openAlbum(a) { viewAlbum = a; render(); window.scrollTo(0, 0); },
+    goTab(id) { tab = id; viewAlbum = null; render(); window.scrollTo(0, 0); },
     get state() { return state; },
     get selected() { return validSelection(); },
     select(sel) { selected = sel; render(); },

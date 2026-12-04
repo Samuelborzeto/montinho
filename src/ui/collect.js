@@ -1,6 +1,11 @@
 import { collect, localDay } from '../core/clock.js';
 import { CONFIG, PACK_TYPES } from '../core/config.js';
-import { PACK_STYLE, packSvg } from './packart.js';
+import { PACK_STYLE, packSvg, packArt3d } from './packart.js';
+import { attachTilt } from './tilt.js';
+import { activeAlbum } from '../core/albums.js';
+import { HOLO_GOAL } from '../core/objectives.js';
+import { claimableCount } from './goals.js';
+import { renderCover } from './cover.js';
 import { ICON } from './icons.js';
 import { themeButton } from './theme.js';
 
@@ -39,46 +44,79 @@ export function renderCollect(ctx) {
   const { state, now } = ctx;
   const wrap = el('div');
 
-  const top = el('div', 'topbar');
+  // barra de status do jogo: moedas, sequência, tema
+  const top = el('div', 'topbar hud');
   top.appendChild(el('span', 'wordmark', 'MONTINHO'));
-  const fire = el('span', 'fire' + (state.streak.day && !streakPaused(state.streak, now()) ? '' : ' off'));
-  fire.innerHTML = ICON.fire; fire.appendChild(document.createTextNode(`${state.streak.day} ${state.streak.day === 1 ? 'dia' : 'dias'}`));
-  const topR = el('div', 'row'); topR.append(fire, themeButton(t => ctx.setTheme(t)));
+  const coins = el('button', 'hudchip coins'); coins.append(el('i', 'coin'), el('b', null, (state.coins || 0).toLocaleString('pt-BR')));
+  coins.setAttribute('aria-label', `${state.coins || 0} moedas, abrir loja`); coins.addEventListener('click', () => ctx.goTab('montinho'));
+  const fire = el('span', 'hudchip fire' + (state.streak.day && !streakPaused(state.streak, now()) ? '' : ' off'));
+  fire.innerHTML = ICON.fire; fire.appendChild(el('b', null, String(state.streak.day)));
+  fire.setAttribute('aria-label', `Sequência de ${state.streak.day} dias`);
+  const topR = el('div', 'row'); topR.append(coins, fire, themeButton(t => ctx.setTheme(t)));
   top.appendChild(topR);
   wrap.appendChild(top);
 
-  // chegando
-  const arr = el('section', 'panel');
+  // destaque: o pack que chegou, grande e em 3D
   const next = state.clock.lastArrival + CONFIG.arrivalHours * H - now();
-  const timer = el('span', 'timer'); timer.innerHTML = ICON.clock; timer.appendChild(document.createTextNode(`próximo em ${timeLeft(next)}`));
+  const hero = el('section', 'hero' + (state.pending.length ? ' has' : ''));
+  hero.appendChild(el('div', 'hero-rays'));
+  const best = [...PACK_TYPES].reverse().find(t => state.pending.includes(t)) || 'azul';
+  const stack = el('div', 'hero-stack');
+  const behind = Math.min(2, Math.max(0, state.pending.length - 1));
+  for (let i = behind; i >= 1; i--) { const g = el('div', 'hero-ghost'); g.style.setProperty('--k', i); g.innerHTML = packSvg(state.pending[state.pending.length - 1 - i] || best, ''); stack.appendChild(g); }
+  const hp = el('div', 'heropack' + (state.pending.length ? '' : ' wait')); hp.dataset.type = best;
+  const p3 = el('div', 'pack3d'); p3.innerHTML = packArt3d(best, activeAlbum(state).name.toUpperCase(), CONFIG.packs[best].cards) + '<div class="plastic"></div>';
+  hp.appendChild(p3); stack.appendChild(hp);
+  attachTilt(p3, { max: 12, target: hp, onMove: gx => hp.style.setProperty('--sx', gx.toFixed(3)) });
+  hero.appendChild(stack);
+  const info = el('div', 'hero-info');
   if (state.pending.length) {
-    const g = el('div', 'arrive');
-    const fan = el('div', 'fan');
-    const show = state.pending.slice(-5);
-    show.forEach((t, i) => {
-      const m = miniPack(t, 1); const k = i - (show.length - 1) / 2;
-      m.style.left = (28 + k * 14) + 'px'; m.style.transform = `rotate(${k * 9}deg)`; m.style.zIndex = i;
-      fan.appendChild(m);
-    });
-    const info = el('div');
-    info.append(el('div', 'bigcount', String(state.pending.length)), el('p', null, state.pending.length === 1 ? 'pack esperando' : 'packs esperando'), timer);
-    g.append(fan, info);
-    arr.appendChild(g);
-    const b = el('button', 'btn primary block', 'COLETAR');
-    b.style.marginTop = '14px';
+    const n = state.pending.length;
+    info.append(el('div', 'hero-count', String(n)), el('p', 'hero-lab', n === 1 ? 'pack chegou' : 'packs chegaram'));
+    const b = el('button', 'btn primary block hero-cta', 'COLETAR');
     b.addEventListener('click', () => {
       const r = collect(ctx.state, ctx.now());
       ctx.set(r.state);
       r.rewards.forEach(t => ctx.toast(`Sequência de ${r.state.streak.day} dias: ganhou pack ${PACK_STYLE[t].label}`));
     });
-    arr.appendChild(b);
+    hero.append(info, b);
   } else {
-    const e = el('div', 'arrive-empty');
-    e.appendChild(miniPack('azul', 1));
-    const info = el('div'); info.append(el('h2', null, 'Nenhum pack esperando'), timer);
-    e.appendChild(info); arr.appendChild(e);
+    const pct = Math.max(0, Math.min(1, 1 - next / (CONFIG.arrivalHours * H)));
+    const ring = el('div', 'hero-ring'); ring.style.setProperty('--p', pct.toFixed(3));
+    ring.append(el('b', null, timeLeft(next)), el('span', null, 'para o próximo'));
+    info.appendChild(ring);
+    hero.appendChild(info);
   }
-  wrap.appendChild(arr);
+  const timer = el('p', 'hero-timer'); timer.innerHTML = ICON.clock; timer.appendChild(document.createTextNode(state.pending.length ? ` próximo em ${timeLeft(next)}` : ' um pack novo chega a cada hora'));
+  hero.appendChild(timer);
+  wrap.appendChild(hero);
+
+  // atalhos: álbum atual, objetivos, carregador
+  const album = activeAlbum(state);
+  const has = album.cards.filter(c => state.owned[c.id]).length;
+  const ac = el('button', 'albcard');
+  ac.setAttribute('aria-label', `Abrir álbum ${album.name}`);
+  const cv = el('div', 'albcard-cv'); cv.appendChild(renderCover(album, { locked: has < album.cards.length }));
+  const ai = el('div', 'albcard-i');
+  ai.append(el('small', null, album.tag || 'Álbum atual'), el('b', null, album.name));
+  const pr = el('div', 'progress'); const pb = el('i'); pb.style.width = (has / album.cards.length * 100) + '%'; pr.appendChild(pb);
+  ai.append(pr, el('span', null, `${has} de ${album.cards.length} cartas · faltam ${album.cards.length - has}`));
+  ac.append(cv, ai, el('span', 'albcard-go', '›'));
+  ac.addEventListener('click', () => { ctx.goTab('colecao'); ctx.openAlbum(album); });
+  wrap.appendChild(ac);
+
+  const tiles = el('div', 'tiles');
+  const ready = claimableCount(ctx);
+  const t1 = el('button', 'tile' + (ready ? ' hot' : ''));
+  t1.innerHTML = ICON.objetivos || ''; t1.append(el('b', null, ready ? `${ready} pra resgatar` : 'Objetivos'), el('span', null, ready ? 'prêmios prontos' : 'do dia e da semana'));
+  t1.addEventListener('click', () => ctx.goTab('objetivos'));
+  const holo = state.holo || 0;
+  const t2 = el('button', 'tile holo');
+  const meter = el('div', 'tile-meter'); const mf = el('i'); mf.style.width = Math.min(100, holo / HOLO_GOAL * 100) + '%'; meter.appendChild(mf);
+  t2.append(el('b', null, `${Math.floor(holo / HOLO_GOAL * 100)}%`), el('span', null, 'carregador holo'), meter);
+  t2.addEventListener('click', () => ctx.goTab('objetivos'));
+  tiles.append(t1, t2);
+  wrap.appendChild(tiles);
 
   // seus packs
   const gs = el('section', 'panel');
