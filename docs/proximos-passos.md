@@ -11,4 +11,6 @@
 - Prisma reforçado (melhor pack em tudo), mira, filtro só as que faltam, backup automático semanal, seca nas estatísticas, som na abertura.
 
 ## Em aberto
+- Tempo para completar cada álbum (início = álbum liberado, fim = última carta), com comparação entre álbuns.
+- Verso da carta: tocar para virar na tela cheia; atrás, data em que tirou, pack de onde veio e quantas repetidas tem. Cartas antigas ficam sem data.
 - Depois do álbum 7: definir o que acontece (novos temas de álbum, temporadas).
