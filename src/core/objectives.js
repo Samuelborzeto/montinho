@@ -163,3 +163,17 @@ export function claim(state, id, now, album, allAlbums) {
 export const isRareOrBetter = c => rank(c.rarity) >= rank('rara');
 export const isEpicOrBetter = c => rank(c.rarity) >= rank('epica');
 export const isLegendOrBetter = c => rank(c.rarity) >= rank('lendaria');
+
+// resgata tudo que estiver pronto; repete porque uma trilha pode subir vários níveis de uma vez
+export function claimAll(state, now, album, allAlbums) {
+  let s = state, count = 0;
+  for (let guard = 0; guard < 100; guard++) {
+    const ready = [...dailyObjectives(s, now), ...weeklyObjectives(s, now), ...tracks(s, now, allAlbums), ...(album ? achievements(s, album) : [])]
+      .find(o => o.done && !o.claimed);
+    if (!ready) break;
+    const next = claim(s, ready.id, now, album, allAlbums);
+    if (next === s) break;
+    s = next; count++;
+  }
+  return { state: s, count };
+}

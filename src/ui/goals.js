@@ -1,4 +1,4 @@
-import { dailyObjectives, weeklyObjectives, tracks, achievements, claim, HOLO_GOAL } from '../core/objectives.js';
+import { dailyObjectives, weeklyObjectives, tracks, achievements, claim, claimAll, HOLO_GOAL } from '../core/objectives.js';
 import { ALBUMS } from '../core/albums.js';
 import { PACK_STYLE, packSvg } from './packart.js';
 
@@ -48,6 +48,18 @@ export function renderGoals(ctx) {
   const head = el('div', 'albhead');
   const ttl = el('div'); ttl.append(el('h1', null, 'Objetivos'), el('small', null, 'Cumpra e resgate moedas e packs'));
   head.appendChild(ttl); wrap.appendChild(head);
+  const ready = claimableCount(ctx);
+  if (ready) {
+    const all = el('button', 'btn primary block claimall', `Resgatar tudo (${ready})`);
+    all.addEventListener('click', () => {
+      const before = { coins: ctx.state.coins || 0, packs: ctx.state.stash.length };
+      const r = claimAll(ctx.state, ctx.now(), ctx.album, ALBUMS);
+      ctx.set(r.state);
+      const coins = (r.state.coins || 0) - before.coins, packs = r.state.stash.length - before.packs;
+      ctx.toast(`${r.count} prêmios: ${[coins ? `${fmt(coins)} moedas` : '', packs ? `${packs} pack${packs > 1 ? 's' : ''}` : ''].filter(Boolean).join(' e ')}`);
+    });
+    wrap.appendChild(all);
+  }
 
   // carregador da holográfica
   const holo = state.holo || 0;

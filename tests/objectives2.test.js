@@ -87,3 +87,15 @@ describe('faixas do álbum', () => {
     expect(a.reward).toBe('dourado');
   });
 });
+
+import { claimAll } from '../src/core/objectives.js';
+import { ALBUMS } from '../src/core/albums.js';
+describe('resgatar tudo', () => {
+  it('pega todos os prontos, inclusive níveis seguidos da mesma trilha', () => {
+    const s = { ...newState(T), stats: { packs: { azul: 120 }, cards: {}, modo: 0 } };
+    const r = claimAll(s, T, album, ALBUMS);
+    expect(r.count).toBe(2); // trilha de packs: 50 e 100
+    expect(r.state.coins).toBe(100 + 200);
+    expect(claimAll(r.state, T, album, ALBUMS).count).toBe(0);
+  });
+});
