@@ -44,3 +44,14 @@ describe('quiz', () => {
     expect(s.coins).toBe(QUIZ.reward);
   });
 });
+
+describe('quiz sem repetir', () => {
+  it('não repete as cartas das últimas perguntas quando há outras', () => {
+    const rng = createRng(9); const recent = [];
+    for (let i = 0; i < 40; i++) {
+      const q = makeQuestion(s0, ALBUMS, rng, recent);
+      expect(recent.slice(-5)).not.toContain(q.card.id);
+      recent.push(q.card.id);
+    }
+  });
+});

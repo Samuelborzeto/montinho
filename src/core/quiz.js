@@ -12,11 +12,14 @@ const KINDS = [
   { id: 'frase', ask: c => `Qual descrição combina com ${c.name}?`, field: 'desc' },
 ];
 
-export function makeQuestion(state, albums, rng = Math.random) {
+export function makeQuestion(state, albums, rng = Math.random, recent = []) {
   const all = albums.flatMap(a => a.cards.map(c => ({ ...c, album: a.id })));
   const mine = all.filter(c => state.owned[c.id]);
   if (mine.length < 4) return null;
-  const card = pick(mine, rng);
+  // evita as cartas das últimas perguntas (até 8), se sobrar opção
+  const avoid = new Set(recent.slice(-Math.min(8, mine.length - 4)));
+  const fresh = mine.filter(c => !avoid.has(c.id));
+  const card = pick(fresh.length ? fresh : mine, rng);
   const kind = pick(KINDS, rng);
   const pool = all.filter(c => c.album === card.album && c.id !== card.id && c[kind.field] && c[kind.field] !== card[kind.field]);
   const wrong = [];

@@ -609,3 +609,4 @@ body.lab .hero-cta{animation:ctapulse-lab 1.8s ease-in-out infinite}
 .hud .row{flex-wrap:nowrap}
 .hud .wordmark{white-space:nowrap}
 @media (max-width:370px){.hud .wordmark{font-size:24px}.hudchip{height:32px;padding:0 10px 0 6px;font-size:16px}}
+body.lab .hud .wordmark{font-size:24px}@media (max-width:370px){body.lab .hud .wordmark{font-size:20px}}

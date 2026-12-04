@@ -23,10 +23,12 @@ export function showQuiz(ctx) {
     wallet.querySelector('b').textContent = (ctx.state.coins || 0).toLocaleString('pt-BR');
   };
 
+  const recent = [];
   const ask = () => {
     status();
     body.innerHTML = '';
-    const q = makeQuestion(ctx.state, ALBUMS, ctx.rng);
+    const q = makeQuestion(ctx.state, ALBUMS, ctx.rng, recent);
+    if (q) recent.push(q.card.id);
     if (!q) { body.appendChild(el('p', 'mut', 'Junte pelo menos 4 cartas para liberar o quiz.')); return; }
     if (q.photo) { const f = el('div', 'quiz-photo'); const img = el('img'); img.alt = ''; img.src = q.card.img; if (q.card.fit === 'contain') img.style.objectFit = 'contain'; f.appendChild(img); body.appendChild(f); }
     body.appendChild(el('p', 'quiz-q', q.text));
