@@ -604,3 +604,8 @@ body.lab[data-theme=claro] .tabs{background:#fff}
 body.lab .hero-cta{animation:ctapulse-lab 1.8s ease-in-out infinite}
 @keyframes ctapulse-lab{50%{box-shadow:0 0 0 6px rgba(62,230,160,.18),0 8px 24px rgba(62,230,160,.45)}}
 .claimall{margin:0 0 14px;height:50px;font-size:19px}
+/* número da aba preso no canto do ícone */
+.tab .dot{top:-6px;left:14px;margin:0;z-index:1}
+.hud .row{flex-wrap:nowrap}
+.hud .wordmark{white-space:nowrap}
+@media (max-width:370px){.hud .wordmark{font-size:24px}.hudchip{height:32px;padding:0 10px 0 6px;font-size:16px}}
