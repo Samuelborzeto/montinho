@@ -6,6 +6,8 @@ import { activeAlbum } from '../core/albums.js';
 import { HOLO_GOAL } from '../core/objectives.js';
 import { claimableCount } from './goals.js';
 import { renderCover } from './cover.js';
+import { showQuiz } from './quiz.js';
+import { quizToday, QUIZ } from '../core/quiz.js';
 import { ICON } from './icons.js';
 import { themeButton } from './theme.js';
 
@@ -115,7 +117,11 @@ export function renderCollect(ctx) {
   const meter = el('div', 'tile-meter'); const mf = el('i'); mf.style.width = Math.min(100, holo / HOLO_GOAL * 100) + '%'; meter.appendChild(mf);
   t2.append(el('b', null, `${Math.floor(holo / HOLO_GOAL * 100)}%`), el('span', null, 'carregador holo'), meter);
   t2.addEventListener('click', () => ctx.goTab('objetivos'));
-  tiles.append(t1, t2);
+  const qt = quizToday(state, now());
+  const t3 = el('button', 'tile quiztile');
+  t3.append(el('b', null, 'Quiz das suas cartas'), el('span', null, qt.correct < QUIZ.fullPerDay ? `${qt.correct}/${QUIZ.fullPerDay} hoje · ${QUIZ.reward} moedas por acerto` : `${qt.correct} acertos hoje · agora vale ${QUIZ.after} moeda`), el('em', null, 'LAB'));
+  t3.addEventListener('click', () => showQuiz(ctx));
+  tiles.append(t1, t2, t3);
   wrap.appendChild(tiles);
 
   // seus packs

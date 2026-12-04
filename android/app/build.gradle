@@ -4,7 +4,7 @@ android {
     namespace "com.samuelborzeto.montinho"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.samuelborzeto.montinho"
+        applicationId "com.samuelborzeto.montinho.lab"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

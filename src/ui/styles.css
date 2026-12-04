@@ -557,3 +557,24 @@ body[data-theme=claro] .hero{background:radial-gradient(120% 90% at 30% 30%,#6b4
 body[data-theme=claro] .albcard,body[data-theme=claro] .tile{background:#fff;border-color:rgba(20,26,54,.1)}
 body[data-theme=claro] .tile-meter{background:rgba(20,26,54,.1)}
 @media (prefers-reduced-motion:reduce){.heropack,.hero-cta,.hero-rays{animation:none}}
+/* quiz (lab) */
+.quiztile{grid-column:1/-1;min-height:0;background:linear-gradient(120deg,rgba(62,230,196,.14),rgba(91,123,255,.14));border-color:rgba(62,230,196,.4)}
+.quiztile em{position:absolute;top:12px;right:12px;font:700 10px/1 "Barlow Condensed",sans-serif;letter-spacing:.14em;font-style:normal;padding:3px 6px;border-radius:6px;background:#3ee6c4;color:#08201a}
+.quiz{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:radial-gradient(120% 80% at 50% 0%,#1d2a63,#0a0d1c 70%);color:#fff;overflow:auto}
+.quiz-h{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 16px 10px}
+.quiz-h h2{margin:0;font:700 26px/1 "Barlow Condensed",sans-serif}
+.quiz-h small{font-size:12px;color:rgba(255,255,255,.65)}
+.quiz-x{width:42px;height:42px;padding:0}
+.quiz-b{padding:8px 18px 30px;display:flex;flex-direction:column;gap:14px;max-width:560px;width:100%;margin:0 auto}
+.quiz-photo{border-radius:18px;overflow:hidden;aspect-ratio:4/3;background:#f4f5f8;box-shadow:0 14px 30px rgba(0,0,0,.4)}
+.quiz-photo img{width:100%;height:100%;object-fit:cover}
+.quiz-q{margin:4px 0 0;font:700 26px/1.1 "Barlow Condensed",sans-serif}
+.quiz-o{display:grid;gap:10px}
+.quiz-opt{width:100%;min-height:52px;text-align:left;padding:12px 16px;font-size:15px;line-height:1.3;white-space:normal}
+.quiz-opt.right{background:#1f8a5b;border-color:#3ee6a0;color:#fff;opacity:1}
+.quiz-opt.wrong{background:#8a1f2f;border-color:#ff5a6e;color:#fff;opacity:1}
+.quiz-opt:disabled:not(.right):not(.wrong){opacity:.45}
+.quiz-r{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:16px;background:rgba(255,90,110,.12);border:1px solid rgba(255,90,110,.4)}
+.quiz-r.ok{background:rgba(62,230,160,.12);border-color:rgba(62,230,160,.45)}
+.quiz-r b{font:700 22px/1 "Barlow Condensed",sans-serif}
+.quiz-r .row{display:flex;gap:10px}.quiz-r .row .btn{flex:1}

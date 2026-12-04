@@ -1,8 +1,8 @@
-name: APK
+name: APK Lab
 
 on:
   push:
-    branches: [main]
+    branches: [lab]
   workflow_dispatch:
 
 permissions:
@@ -33,11 +33,12 @@ jobs:
           APK=android/app/build/outputs/apk/release/app-release.apk
           "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME"/build-tools | sort -V | tail -1)/apksigner verify --print-certs "$APK" | tee cert.txt
           grep -q "CN=Montinho" cert.txt
-          cp "$APK" Montinho.apk
+          cp "$APK" MontinhoLab.apk
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ github.run_number }}
-          name: Montinho v${{ github.run_number }}
-          body: Baixe o arquivo Montinho.apk abaixo e instale no celular.
-          files: Montinho.apk
-          make_latest: true
+          tag_name: lab-v${{ github.run_number }}
+          name: Montinho Lab v${{ github.run_number }}
+          body: Versão de teste. Instala ao lado do Montinho, com save separado.
+          files: MontinhoLab.apk
+          prerelease: true
+          make_latest: false
